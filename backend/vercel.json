@@ -1,5 +1,15 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/admin.html" }
+    { "source": "/", "destination": "/admin.html" },
+    { "source": "/study/", "destination": "/study/index.html" }
+  ],
+  "redirects": [
+    { "source": "/study", "destination": "/study/", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/study/(.*)",
+      "headers": [{ "key": "Permissions-Policy", "value": "camera=(self)" }]
+    }
   ]
 }

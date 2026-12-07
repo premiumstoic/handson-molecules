@@ -72,29 +72,80 @@ export function classifyHand(landmarks, aspect = 4 / 3, t = THRESHOLDS) {
   return { gesture, features };
 }
 
+// Wrist and the four knuckles: they do not move when the fingers curl or spread.
+const PALM_POINTS = [0, 5, 9, 13, 17];
+
 /**
- * Smooths per-frame labels so the display doesn't flicker.
- * A new gesture only becomes "stable" once it wins most of the recent window.
+ * Hand position for movement-based actions: mean (x, y) of the wrist and knuckles.
+ * Steadier than the wrist alone, and changing shape does not count as moving the hand.
+ * @returns {{x:number,y:number}|null}
  */
-export class GestureSmoother {
-  constructor(windowSize = 7, minVotes = 5) {
-    this.windowSize = windowSize;
+export function palmCenter(landmarks) {
+  if (!landmarks) return null;
+  let x = 0, y = 0;
+  for (const i of PALM_POINTS) { x += landmarks[i].x; y += landmarks[i].y; }
+  return { x: x / PALM_POINTS.length, y: y / PALM_POINTS.length };
+}
+
+/**
+ * Turns per-frame shapes into a stable gesture (port of handson/gestures.py GestureFilter).
+ * - A shape becomes the gesture once it wins `minVotes` of the last `window` frames (no flicker).
+ * - Pinch is latched: a loosening pinch (seen as "unknown") stays a pinch until the hand opens,
+ *   makes a fist or disappears, so zooming does not cut out while the hand moves.
+ * - Letting go is fast: `releaseFrames` frames in a row that disagree drop it to "unknown" at once.
+ * - No hand clears everything, so nothing moves without a hand.
+ * Options match data/study.json "filter"; `thresholds` matches its "thresholds".
+ */
+export class GestureFilter {
+  constructor({ window = 7, minVotes = 5, releaseFrames = 2, thresholds = THRESHOLDS } = {}) {
+    this.window = window;
     this.minVotes = minVotes;
-    this.history = [];
-    this.stable = GESTURES.UNKNOWN;
+    this.releaseFrames = releaseFrames;
+    this.thresholds = { ...THRESHOLDS, ...thresholds };
+    this.reset();
   }
-  push(label) {
-    this.history.push(label);
-    if (this.history.length > this.windowSize) this.history.shift();
-    const counts = {};
-    for (const l of this.history) counts[l] = (counts[l] || 0) + 1;
-    for (const [l, c] of Object.entries(counts)) {
-      if (c >= this.minVotes) { this.stable = l; break; }
+
+  /**
+   * @param {{x:number,y:number,z:number}[]|null} landmarks one hand, or null when no hand is seen
+   * @param {number} aspect video width / height
+   * @returns {string} stable gesture id
+   */
+  update(landmarks, aspect = 4 / 3) {
+    if (!landmarks) {
+      this.reset();
+      return this.stable;
     }
+    let shape = classifyHand(landmarks, aspect, this.thresholds).gesture;
+    this.raw = shape;
+    if (shape === GESTURES.PINCH) this.pinchLatched = true;
+    else if (shape === GESTURES.PALM || shape === GESTURES.FIST) this.pinchLatched = false;
+    else if (this.pinchLatched) shape = GESTURES.PINCH;
+
+    this.history.push(shape);
+    if (this.history.length > this.window) this.history.shift();
+
+    const recent = this.history.slice(-this.releaseFrames);
+    if (this.stable !== GESTURES.UNKNOWN && recent.length === this.releaseFrames
+        && recent.every((s) => s !== this.stable)) {
+      // Release, and keep only the frames that disagreed, so the old gesture cannot win
+      // the vote again and the new one still needs `minVotes`.
+      this.stable = GESTURES.UNKNOWN;
+      this.history = recent;
+      return this.stable;
+    }
+    // Most common shape; ties go to the one seen first, like Python's Counter.most_common.
+    const counts = new Map();
+    for (const s of this.history) counts.set(s, (counts.get(s) || 0) + 1);
+    let winner = null, votes = 0;
+    for (const [s, c] of counts) if (c > votes) { winner = s; votes = c; }
+    if (votes >= this.minVotes) this.stable = winner;
     return this.stable;
   }
+
   reset() {
     this.history = [];
     this.stable = GESTURES.UNKNOWN;
+    this.pinchLatched = false;
+    this.raw = GESTURES.UNKNOWN; // last per-frame shape before filtering, for display
   }
 }

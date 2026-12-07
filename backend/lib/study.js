@@ -7,7 +7,9 @@ export const CONDITIONS = ['gesture', 'mouse'];
 const ID = /^P\d{2,4}$/;
 const LOCAL_ID = /^[a-z0-9-]{1,24}-L\d{1,4}$/;      // offline fallback from the app, e.g. laptop-a-L3
 const SESSION_ID = /^[A-Za-z0-9-]{8,64}$/;
-const TEXT_FIELDS = { laptop: 40, app_version: 40, os: 120, python: 40, started: 40, finished_at: 40 };
+const TEXT_FIELDS = { laptop: 40, app_version: 40, os: 120, browser: 120, python: 40, started: 40, finished_at: 40 };
+// Which app sent the record; the desktop app predates this field, so missing means desktop.
+export const CLIENTS = ['desktop', 'web'];
 const OUTCOMES = ['done', 'timeout', 'skipped'];
 
 // Odd numbers start with gestures, even numbers with the mouse, so learning effects even out.
@@ -47,7 +49,8 @@ export function cleanSession(body) {
   if (!ID.test(participant) && !LOCAL_ID.test(participant)) throw new Error('Unknown participant ID format.');
   if (!CONDITIONS.includes(body.condition)) throw new Error('Unknown condition.');
   if (!SESSION_ID.test(String(body.session_id || ''))) throw new Error('Missing session_id.');
-  const out = { participant, condition: body.condition, session_id: body.session_id, finished: body.finished === true };
+  const out = { participant, condition: body.condition, session_id: body.session_id, finished: body.finished === true,
+                client: CLIENTS.includes(body.client) ? body.client : 'desktop' };
   for (const [key, max] of Object.entries(TEXT_FIELDS)) {
     if (typeof body[key] === 'string') out[key] = body[key].slice(0, max);
   }

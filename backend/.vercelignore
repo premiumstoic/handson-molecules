@@ -1,0 +1,8 @@
+# Only the API, admin page and browser study app are deployed; tests and the local server stay out.
+study/tests
+study/package.json
+test
+dev-server.js
+# Keys live in Vercel's environment, never in the deployment.
+.admin-key
+.upload-key

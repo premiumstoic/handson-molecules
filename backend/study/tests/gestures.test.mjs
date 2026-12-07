@@ -1,13 +1,12 @@
-// Run with: node tests/gestures.test.mjs
+import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyHand, GestureSmoother, GESTURES } from "../gestures.js";
+import { classifyHand, palmCenter, GestureFilter, GESTURES, THRESHOLDS } from "../gestures.js";
 
 // Builds a synthetic upright hand (y grows downward, like image coordinates).
 // Each finger is given as the positions of [mcp, pip, dip, tip] relative to the wrist.
-function hand({ thumb, index, middle, ring, pinky }) {
-  const wrist = { x: 0.5, y: 0.8, z: 0 };
-  const pts = [wrist];
-  const add = (arr) => arr.forEach(([x, y]) => pts.push({ x: 0.5 + x, y: 0.8 + y, z: 0 }));
+function hand({ thumb, index, middle, ring, pinky }, at = [0.5, 0.8]) {
+  const pts = [{ x: at[0], y: at[1], z: 0 }];
+  const add = (arr) => arr.forEach(([x, y]) => pts.push({ x: at[0] + x, y: at[1] + y, z: 0 }));
   add(thumb); add(index); add(middle); add(ring); add(pinky);
   return pts;
 }
@@ -25,17 +24,83 @@ const pinch = hand({
   index: [[-0.06, -0.2], [-0.08, -0.27], [-0.11, -0.27], [-0.12, -0.245]],
   middle: curled(0), ring: curled(0.05), pinky: curled(0.1),
 });
+// Loosened pinch: thumb pulled away, index and pinky half bent; the per-frame rule calls it unknown.
+const loosePinch = hand({
+  thumb: [[-0.06, -0.06], [-0.12, -0.12], [-0.17, -0.17], [-0.2, -0.2]],
+  index: [[-0.06, -0.2], [-0.08, -0.27], [-0.08, -0.285], [-0.08, -0.295]],
+  middle: curled(0), ring: curled(0.05),
+  pinky: [[0.1, -0.2], [0.1, -0.26], [0.1, -0.27], [0.1, -0.28]],
+});
 
 const aspect = 1; // synthetic coords are already square
 
-assert.equal(classifyHand(palm, aspect).gesture, GESTURES.PALM, "palm");
-assert.equal(classifyHand(fist, aspect).gesture, GESTURES.FIST, "fist");
-assert.equal(classifyHand(pinch, aspect).gesture, GESTURES.PINCH, "pinch");
+test("classifyHand recognises palm, fist and pinch", () => {
+  assert.equal(classifyHand(palm, aspect).gesture, GESTURES.PALM);
+  assert.equal(classifyHand(fist, aspect).gesture, GESTURES.FIST);
+  assert.equal(classifyHand(pinch, aspect).gesture, GESTURES.PINCH);
+  assert.equal(classifyHand(loosePinch, aspect).gesture, GESTURES.UNKNOWN);
+});
 
-const s = new GestureSmoother(7, 5);
-["palm", "palm", "fist", "palm", "palm", "palm"].forEach((g) => s.push(g));
-assert.equal(s.stable, "palm", "smoother settles on majority");
-s.push("fist");
-assert.equal(s.stable, "palm", "one stray frame doesn't flip it");
+test("classifyHand uses injected thresholds", () => {
+  assert.equal(classifyHand(pinch, aspect, { ...THRESHOLDS, pinchMax: 0.01 }).gesture, GESTURES.FIST);
+});
 
-console.log("All gesture tests passed.");
+test("palmCenter is the mean of the wrist and knuckles", () => {
+  const c = palmCenter(palm);
+  const ids = [0, 5, 9, 13, 17];
+  assert.ok(Math.abs(c.x - ids.reduce((s, i) => s + palm[i].x, 0) / 5) < 1e-12);
+  assert.ok(Math.abs(c.y - ids.reduce((s, i) => s + palm[i].y, 0) / 5) < 1e-12);
+  assert.equal(palmCenter(null), null);
+});
+
+const feed = (f, frames) => frames.map((h) => f.update(h, aspect)).at(-1);
+const times = (h, n) => Array(n).fill(h);
+
+test("filter needs 5 of 7 votes before a gesture shows", () => {
+  const f = new GestureFilter();
+  assert.equal(feed(f, times(fist, 4)), GESTURES.UNKNOWN);
+  assert.equal(f.update(fist, aspect), GESTURES.FIST);
+});
+
+test("filter ignores a single stray frame", () => {
+  const f = new GestureFilter();
+  feed(f, times(palm, 5));
+  assert.equal(f.update(fist, aspect), GESTURES.PALM);
+  assert.equal(f.update(palm, aspect), GESTURES.PALM);
+});
+
+test("filter releases after 2 disagreeing frames and the new shape still needs its votes", () => {
+  const f = new GestureFilter();
+  feed(f, times(palm, 7));
+  assert.equal(f.update(fist, aspect), GESTURES.PALM);
+  assert.equal(f.update(fist, aspect), GESTURES.UNKNOWN, "fast release");
+  assert.deepEqual(f.history, [GESTURES.FIST, GESTURES.FIST]);
+  assert.equal(feed(f, times(fist, 2)), GESTURES.UNKNOWN);
+  assert.equal(f.update(fist, aspect), GESTURES.FIST, "5 fist votes");
+});
+
+test("pinch is latched while it loosens and released by a fist", () => {
+  const f = new GestureFilter();
+  assert.equal(feed(f, times(pinch, 5)), GESTURES.PINCH);
+  assert.equal(feed(f, times(loosePinch, 10)), GESTURES.PINCH, "latched");
+  assert.equal(f.raw, GESTURES.UNKNOWN);
+  assert.equal(feed(f, times(fist, 2)), GESTURES.UNKNOWN);
+  assert.equal(f.pinchLatched, false);
+  assert.equal(feed(f, times(loosePinch, 7)), GESTURES.UNKNOWN, "latch is gone");
+});
+
+test("no hand resets the filter at once", () => {
+  const f = new GestureFilter();
+  feed(f, times(pinch, 7));
+  assert.equal(f.update(null, aspect), GESTURES.UNKNOWN);
+  assert.equal(f.pinchLatched, false);
+  assert.deepEqual(f.history, []);
+  assert.equal(feed(f, times(loosePinch, 7)), GESTURES.UNKNOWN);
+});
+
+test("filter options are injectable", () => {
+  const f = new GestureFilter({ window: 3, minVotes: 2, releaseFrames: 1 });
+  assert.equal(f.update(fist, aspect), GESTURES.UNKNOWN);
+  assert.equal(f.update(fist, aspect), GESTURES.FIST);
+  assert.equal(f.update(palm, aspect), GESTURES.UNKNOWN);
+});

@@ -90,3 +90,12 @@ def test_outbox_keeps_records_until_they_are_sent(tmp_path):
     assert uploader.send_pending() == 1
     assert not list((tmp_path / "outbox").glob("*.json"))
     assert client.calls[-1][2]["tasks"] == [{"task": 1}]
+
+
+def test_record_is_tagged_as_the_desktop_client(tmp_path):
+    from handson.study import TASKS, TaskResult
+    link = remote.StudyLink(remote.session_info(tmp_path, "laptop-a"), ["gesture", "mouse"], None, None)
+    record = link.record("P07", "gesture", [TaskResult(1, "done", 12.3456, 0)], TASKS, True, None, None)
+    assert record["client"] == "desktop"
+    assert record["tasks"] == [{"task": 1, "molecule": "caffeine", "outcome": "done", "seconds": 12.346,
+                                "false_triggers": 0}]

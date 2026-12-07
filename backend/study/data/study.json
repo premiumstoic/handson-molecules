@@ -1,0 +1,219 @@
+{
+ "version": 1,
+ "goal_hold_s": 1.0,
+ "time_limit_s": 90.0,
+ "view_angle_deg": 30,
+ "thresholds": {
+  "pinchMax": 0.3,
+  "pinchIndexReach": 0.85,
+  "extendRatio": 1.1,
+  "curlRatio": 1.0,
+  "thumbOut": 0.55
+ },
+ "filter": {
+  "window": 7,
+  "minVotes": 5,
+  "releaseFrames": 2
+ },
+ "controller": {
+  "rotateDegPerUnit": 300,
+  "zoomPerUnit": 3.0,
+  "moveDeadzone": 0.002,
+  "resetHoldS": 1.0
+ },
+ "tasks": [
+  {
+   "molecule": "caffeine",
+   "text": "Rotate the molecule until a red oxygen atom points straight at you.",
+   "goal": {
+    "type": "FaceAtom",
+    "element": "O",
+    "hydrogens": null,
+    "maxAngleDeg": 20
+   }
+  },
+  {
+   "molecule": "caffeine",
+   "text": "Zoom in until the six-sided ring fills half of the view.",
+   "goal": {
+    "type": "RingFillsView",
+    "size": 6,
+    "minFraction": 0.5
+   }
+  },
+  {
+   "molecule": "aspirin",
+   "text": "Turn the molecule so the six-sided ring is seen edge-on, as a flat line.",
+   "goal": {
+    "type": "RingEdgeOn",
+    "size": 6,
+    "maxTiltDeg": 15
+   }
+  },
+  {
+   "molecule": "adenine",
+   "text": "Find the blue nitrogen with two white hydrogens and turn it toward you.",
+   "goal": {
+    "type": "FaceAtom",
+    "element": "N",
+    "hydrogens": 2,
+    "maxAngleDeg": 20
+   }
+  },
+  {
+   "molecule": "benzene",
+   "text": "Zoom out until the molecule is smaller than a quarter of the view.",
+   "goal": {
+    "type": "MoleculeSmall",
+    "maxFraction": 0.25
+   }
+  }
+ ],
+ "intro": {
+  "gesture": [
+   {
+    "title": "Welcome to HandsOn Molecules",
+    "text": "This app lets you explore molecules in 3D: you can turn one around, look closer, and see how its atoms sit in space.\n\nYou control it with your hand in front of the camera, no mouse or keyboard. The camera only follows your hand; no pictures or video are saved.\n\nThe next pages show you how, one step at a time.",
+    "image": "intro_app.png",
+    "tryGesture": ""
+   },
+   {
+    "title": "Rotate: make a fist and move it",
+    "text": "Make a fist and move your hand. The molecule turns with it: left and right turns it around, up and down tilts it.\n\nTo stop, just open or relax your hand. Any other hand shape moves nothing, so you can talk and point freely.",
+    "image": "gesture_fist.png",
+    "tryGesture": "fist"
+   },
+   {
+    "title": "Zoom: pinch and move up or down",
+    "text": "Touch your thumb and index finger together, like holding a small coin. Keep pinching and move your hand up to come closer, or down to move away, like a slider.",
+    "image": "gesture_pinch.png",
+    "tryGesture": "pinch"
+   },
+   {
+    "title": "Reset: hold an open palm",
+    "text": "Show an open palm with your fingers spread and hold it still. A bar on the right fills up, and after about 1 second the molecule goes back to how it looked at the start.\n\nUse it whenever you feel lost.",
+    "image": "gesture_palm.png",
+    "tryGesture": "palm"
+   },
+   {
+    "title": "Your 5 tasks",
+    "text": "Each task asks you to bring the molecule into a certain view, for example to turn an atom toward you. It appears in the box on the right, one at a time.\n\nWhen you reach the goal, hold still: the task ends by itself after 1 second. You have up to 90 seconds for each one.\n\nWe are testing the app, not you, so there are no wrong answers. Please say out loud what you are thinking while you work.",
+    "image": "intro_tasks.png",
+    "tryGesture": ""
+   }
+  ],
+  "mouse": [
+   {
+    "title": "Welcome to HandsOn Molecules",
+    "text": "This app lets you explore molecules in 3D: you can turn one around, look closer, and see how its atoms sit in space.\n\nIn this session you control it with the mouse.\n\nThe next pages show you how, one step at a time.",
+    "image": "intro_app.png",
+    "tryGesture": ""
+   },
+   {
+    "title": "Using the mouse",
+    "text": "Drag with the mouse to turn the molecule. Scroll to zoom in and out.",
+    "image": "",
+    "tryGesture": ""
+   },
+   {
+    "title": "Your 5 tasks",
+    "text": "Each task asks you to bring the molecule into a certain view, for example to turn an atom toward you. It appears in the box on the right, one at a time.\n\nWhen you reach the goal, hold still: the task ends by itself after 1 second. You have up to 90 seconds for each one.\n\nWe are testing the app, not you, so there are no wrong answers. Please say out loud what you are thinking while you work.",
+    "image": "intro_tasks.png",
+    "tryGesture": ""
+   }
+  ]
+ },
+ "status": {
+  "mouse": {
+   "style": "idle",
+   "title": "Mouse Condition",
+   "icon": "palm.png",
+   "label": "Use the Mouse",
+   "hint": "Drag to rotate, scroll to zoom",
+   "faded": true
+  },
+  "off": {
+   "style": "lost",
+   "title": "Camera Off",
+   "icon": "warning.png",
+   "label": "No Tracking",
+   "hint": "Keyboard controls still work",
+   "faded": false
+  },
+  "waiting": {
+   "style": "idle",
+   "title": "Waiting",
+   "icon": "palm.png",
+   "label": "Show Your Hand",
+   "hint": "Fist, pinch, or open palm",
+   "faded": true
+  },
+  "lost": {
+   "style": "lost",
+   "title": "",
+   "icon": "warning.png",
+   "label": "Tracking Lost",
+   "hint": "Please check lighting and camera",
+   "faded": false
+  },
+  "unknown": {
+   "style": "unknown",
+   "title": "Hand Detected",
+   "icon": "palm.png",
+   "label": "No Gesture",
+   "hint": "Try a fist, pinch, or open palm",
+   "faded": true
+  },
+  "fist": {
+   "style": "active",
+   "title": "Active Gesture",
+   "icon": "fist.png",
+   "label": "Fist",
+   "hint": "Move your hand to rotate",
+   "faded": false
+  },
+  "pinch": {
+   "style": "active",
+   "title": "Active Gesture",
+   "icon": "pinch.png",
+   "label": "Pinch",
+   "hint": "Move up to zoom in, down to zoom out",
+   "faded": false
+  },
+  "palm": {
+   "style": "active",
+   "title": "Active Gesture",
+   "icon": "palm.png",
+   "label": "Open Palm",
+   "hint": "Hold still to reset",
+   "faded": false
+  },
+  "palm_reset": {
+   "style": "active",
+   "title": "Active Gesture",
+   "icon": "palm.png",
+   "label": "Open Palm",
+   "hint": "View reset",
+   "faded": false
+  }
+ },
+ "status_styles": {
+  "active": {
+   "background": "#c5e4df",
+   "border": "#66b0a2"
+  },
+  "unknown": {
+   "background": "#c5e4df",
+   "border": "#66b0a2"
+  },
+  "lost": {
+   "background": "#fbefc8",
+   "border": "#f0cd6c"
+  },
+  "idle": {
+   "background": "#e4e9e8",
+   "border": "#9fb0ad"
+  }
+ },
+ "ink": "#4a3713"
+}

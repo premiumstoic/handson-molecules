@@ -1,0 +1,1379 @@
+[
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -1.3867,
+    1.869,
+    -4.246
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    14.3639,
+    17.0545,
+    19.2477
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    1.7767,
+    16.5972,
+    -11.8179
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -5.7895,
+    5.1125,
+    0.8328
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    7.5883,
+    12.2028,
+    4.8021
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -3.0765,
+    1.5163,
+    -4.4534
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -32.9056,
+    -4.8406,
+    -9.8951
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    9.7599,
+    4.3889,
+    -1.3051
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    3.8855,
+    11.3183,
+    0.8943
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    2.8699,
+    8.4828,
+    -0.8975
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -3.8855,
+    -11.3183,
+    -0.8943
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -11.9948,
+    0.3457,
+    -0.0787
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -8.8491,
+    0.2553,
+    -1.6209
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "O",
+   "hydrogens": null,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    11.9948,
+    -0.3457,
+    0.0787
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    -1.747,
+    -4.8833,
+    7.118
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    -11.812,
+    29.4635,
+    0.5616
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    -7.4792,
+    -11.2703,
+    -6.6298
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    -15.1887,
+    24.9822,
+    28.1339
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    20.4446,
+    2.6491,
+    -18.6223
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    -5.1253,
+    -12.548,
+    1.5429
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    -3.4739,
+    1.9602,
+    -6.976
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    0.5211,
+    -47.2431,
+    -35.9959
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    0.0584,
+    0.5065,
+    -6.6646
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    0.0849,
+    0.7368,
+    -9.694
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    0.1038,
+    0.9005,
+    -11.8483
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "caffeine",
+  "goal": {
+   "type": "RingFillsView",
+   "size": 6,
+   "minFraction": 0.5
+  },
+  "view": {
+   "position": [
+    0.2335,
+    2.0261,
+    -26.6586
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    -7.8873,
+    -17.0353,
+    21.2954
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    9.631,
+    -1.0533,
+    30.5246
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    -15.7655,
+    -20.6182,
+    5.8982
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    -14.2762,
+    23.5552,
+    7.601
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    17.0865,
+    -0.536,
+    8.8695
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    54.3707,
+    14.2073,
+    5.1877
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    -0.2728,
+    4.3013,
+    4.5714
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    -14.8062,
+    5.6084,
+    29.1918
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    0.0,
+    -9.6982,
+    2.4382
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    -22.0292,
+    -2.882,
+    -11.4633
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    4.728,
+    -2.1485,
+    -8.5458
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    -7.092,
+    3.2227,
+    12.8186
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "aspirin",
+  "goal": {
+   "type": "RingEdgeOn",
+   "size": 6,
+   "maxTiltDeg": 15
+  },
+  "view": {
+   "position": [
+    3.3432,
+    -8.3769,
+    -4.3187
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    2.6371,
+    8.7645,
+    -2.8073
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -4.0305,
+    1.4161,
+    -0.4126
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    23.3187,
+    -28.1219,
+    -20.3267
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -10.6153,
+    25.8303,
+    -40.1658
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -20.9184,
+    29.2996,
+    36.8699
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    2.3285,
+    -2.3909,
+    -3.9569
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -6.368,
+    0.6485,
+    41.3967
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    3.2503,
+    1.4562,
+    5.2466
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -10.8701,
+    -4.8625,
+    -1.4825
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    -7.8175,
+    -3.5914,
+    -2.6435
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "adenine",
+  "goal": {
+   "type": "FaceAtom",
+   "element": "N",
+   "hydrogens": 2,
+   "maxAngleDeg": 20
+  },
+  "view": {
+   "position": [
+    10.8701,
+    4.8625,
+    1.4825
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    3.7279,
+    1.9543,
+    12.8876
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    -1.2929,
+    0.8847,
+    7.7302
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    7.867,
+    -4.9274,
+    2.1934
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    -4.1134,
+    -6.8969,
+    -4.5736
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    -6.6524,
+    0.4047,
+    5.4298
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    -23.4002,
+    -5.0139,
+    -10.1618
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    -2.8898,
+    -4.8853,
+    7.7467
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    0.0218,
+    4.6359,
+    -0.1278
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    36.8805,
+    -55.6629,
+    32.1076
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    20.4891,
+    -30.9238,
+    17.8376
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": true
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    16.7638,
+    -25.3013,
+    14.5944
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ },
+ {
+  "molecule": "benzene",
+  "goal": {
+   "type": "MoleculeSmall",
+   "maxFraction": 0.25
+  },
+  "view": {
+   "position": [
+    6.1467,
+    -9.2771,
+    5.3513
+   ],
+   "focalPoint": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "viewAngleDeg": 30
+  },
+  "met": false
+ }
+]

@@ -47,3 +47,27 @@ jobs:
       # "python -m" puts the repo root on the path so tests can import the package.
       - name: Run tests
         run: python -m pytest -v
+
+  # Study backend and the browser study app (plain node --test, no browser or camera needed).
+  node:
+    name: node
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Run tests
+        run: npm test

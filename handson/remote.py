@@ -189,7 +189,8 @@ class StudyLink:
     def record(self, participant: str, condition: str, results: list, tasks: list, finished: bool,
                camera: dict | None, screen: dict | None) -> dict:
         return {
-            **self.info, "participant": participant, "condition": condition, "finished": finished,
+            **self.info, "client": "desktop",  # the browser client sends "web"; the admin page keeps them apart
+            "participant": participant, "condition": condition, "finished": finished,
             "finished_at": datetime.now().astimezone().isoformat(timespec="seconds") if finished else "",
             "camera": camera, "screen": screen,
             "tasks": [{"task": r.task, "molecule": tasks[r.task - 1].molecule, "outcome": r.outcome,

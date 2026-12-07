@@ -1,335 +1,180 @@
-
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
+import { atomBounds, distance, dolly, homeCamera, rotateCamera } from "./camera.js";
 
-export function createMoleculeViewer(container) {
+// Ball-and-stick viewer for the molecules exported from the Python app (data/molecules.json).
+// The camera is kept as plain arrays and moved with camera.js, which reproduces the VTK camera
+// of the Python app, so cameraView() can be checked against the same task goals.
+
+export { atomBounds, dolly, homeCamera, homeDistance, rotateCamera } from "./camera.js";
+
+const SPHERE_SEGMENTS = 24;
+const CYLINDER_SEGMENTS = 12;
+const UP = new THREE.Vector3(0, 1, 0);
+
+/**
+ * @param {HTMLElement} container element the canvas fills (it follows the element's size)
+ * @param {object} moleculesData parsed data/molecules.json
+ * @param {{viewAngleDeg?:number, background?:string}} options view angle from data/study.json
+ */
+export function createMoleculeViewer(container, moleculesData, { viewAngleDeg = 30, background = "#101a24" } = {}) {
+  const data = moleculesData;
   const scene = new THREE.Scene();
+  scene.background = new THREE.Color(background);
 
-  const camera = new THREE.PerspectiveCamera(
-    45,
-    container.clientWidth / container.clientHeight,
-    0.1,
-    100
-  );
-  camera.position.z = 7;
+  // fov is vertical in three.js, like VTK's view angle.
+  const camera = new THREE.PerspectiveCamera(viewAngleDeg, 1, 0.01, 1000);
+  scene.add(camera);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+  const headlight = new THREE.DirectionalLight(0xffffff, 2.2);
+  headlight.position.set(1, 1, 2); // child of the camera, so the lit side turns with the view
+  camera.add(headlight);
 
- const renderer = new THREE.WebGLRenderer({
-  antialias: true,
-  alpha: true
-});
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(window.devicePixelRatio || 1);
+  renderer.domElement.style.display = "block";
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+  container.appendChild(renderer.domElement);
 
-renderer.setSize(container.clientWidth, container.clientHeight);
-renderer.domElement.style.position = "relative";
-renderer.domElement.style.display = "block";
-renderer.domElement.style.width = "100%";
-renderer.domElement.style.height = "100%";
+  const group = new THREE.Group();
+  scene.add(group);
 
-container.appendChild(renderer.domElement);
+  let view = null;   // {position, focalPoint, viewUp} as plain arrays
+  let home = null;
+  let radius = 1;    // bounding radius of the current molecule, for zoom limits and clipping
+  let current = null;
+  let dirty = true;
+  let frame = 0;
 
-  const molecule = new THREE.Group();
-  scene.add(molecule);
+  // The old viewer read clientWidth once and drew nothing when the window was narrow at load.
+  const resize = () => {
+    const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    dirty = true;
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
+  resize();
 
-  function atom(radius, color, x, y, z = 0) {
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(radius, 32, 32),
-      new THREE.MeshPhongMaterial({ color })
-    );
-    mesh.position.set(x, y, z);
-    molecule.add(mesh);
+  function syncCamera() {
+    camera.position.set(...view.position);
+    camera.up.set(...view.viewUp);
+    camera.lookAt(...view.focalPoint);
+    // Clipping planes around the molecule, like VTK's ResetCameraClippingRange.
+    const d = distance(view);
+    camera.near = Math.max(0.01, d - 2 * radius);
+    camera.far = d + 2 * radius;
+    camera.updateProjectionMatrix();
   }
 
-  function bond(start, end) {
-    const direction = new THREE.Vector3().subVectors(end, start);
-    const mesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.09, 0.09, direction.length(), 16),
-      new THREE.MeshPhongMaterial({ color: 0xaaaaaa })
-    );
-    mesh.position.copy(start).add(end).multiplyScalar(0.5);
-    mesh.quaternion.setFromUnitVectors(
-      new THREE.Vector3(0, 1, 0),
-      direction.normalize()
-    );
-    molecule.add(mesh);
-  }
-
-function showWater() {
-  while (molecule.children.length > 0) {
-    const child = molecule.children[0];
-    molecule.remove(child);
-    child.geometry.dispose();
-    child.material.dispose();
-  }
-
-  const oxygen = new THREE.Vector3(0, 0.5, 0);
-  const hydrogen1 = new THREE.Vector3(-1.1, -0.5, 0);
-  const hydrogen2 = new THREE.Vector3(1.1, -0.5, 0);
-
-  bond(oxygen, hydrogen1);
-  bond(oxygen, hydrogen2);
-
-  atom(0.55, 0xff3333, ...oxygen.toArray());
-  atom(0.35, 0xffffff, ...hydrogen1.toArray());
-  atom(0.35, 0xffffff, ...hydrogen2.toArray());
-}
-
-showWater();
-const MOLECULES = [
-  "Water",
-  "Caffeine",
-  "Aspirin",
-  "Adenine",
-  "Ethanol",
-  "Benzene",
-  "Glucose"
-];
-
-let currentMolecule = 0;
-function clearMolecule() {
-  while (molecule.children.length > 0) {
-    const child = molecule.children[0];
-    molecule.remove(child);
-    child.geometry.dispose();
-    child.material.dispose();
-  }
-}
-
-
-
-function showEthanol() {
-  clearMolecule();
-
-  const carbon1 = new THREE.Vector3(-1.2, 0, 0);
-  const carbon2 = new THREE.Vector3(0, 0);
-  const oxygen = new THREE.Vector3(1.2, 0.3, 0);
-  const hydrogen = new THREE.Vector3(2, -0.3, 0);
-
-  bond(carbon1, carbon2);
-  bond(carbon2, oxygen);
-  bond(oxygen, hydrogen);
-
-  atom(0.45, 0x333333, ...carbon1.toArray());
-  atom(0.45, 0x333333, ...carbon2.toArray());
-  atom(0.5, 0xff3333, ...oxygen.toArray());
-  atom(0.3, 0xffffff, ...hydrogen.toArray());
-}
-function showCaffeine() {
-  clearMolecule();
-
-  const positions = [
-    [-1.4, 0.5, 0], [-0.5, 1.1, 0],
-    [0.5, 1.1, 0], [1.4, 0.5, 0],
-    [0.8, -0.5, 0], [-0.3, -0.7, 0],
-    [-1.4, -0.6, 0], [1.7, -0.6, 0]
-  ];
-
-  const points = positions.map(
-    ([x, y, z]) => new THREE.Vector3(x, y, z)
-  );
-
-  const connections = [
-    [0, 1], [1, 2], [2, 3], [3, 4],
-    [4, 5], [5, 6], [6, 0], [4, 7]
-  ];
-
-  connections.forEach(([a, b]) => bond(points[a], points[b]));
-
-  points.forEach((p, i) => {
-    const color = [1, 3, 6, 7].includes(i)
-      ? 0x3366ff
-      : 0x333333;
-
-    atom(0.35, color, ...p.toArray());
-  });
-}
-  
-function showAspirin() {
-  clearMolecule();
-
-  const positions = [
-    [-1.0, 1.0, 0],
-    [0.0, 1.5, 0],
-    [1.0, 1.0, 0],
-    [1.0, 0.0, 0],
-    [0.0, -0.5, 0],
-    [-1.0, 0.0, 0],
-    [2.0, 1.5, 0],
-    [2.8, 1.0, 0],
-    [-2.0, 0.0, 0]
-  ];
-
-  const points = positions.map(
-    ([x, y, z]) => new THREE.Vector3(x, y, z)
-  );
-
-  const connections = [
-    [0, 1], [1, 2], [2, 3],
-    [3, 4], [4, 5], [5, 0],
-    [2, 6], [6, 7], [5, 8]
-  ];
-
-  connections.forEach(([a, b]) => {
-    bond(points[a], points[b]);
-  });
-
-  points.forEach((p, i) => {
-    const color = [7, 8].includes(i)
-      ? 0xff3333
-      : 0x333333;
-
-    atom(0.35, color, ...p.toArray());
-  });
-}
-  
-
-function showAdenine() {
-  clearMolecule();
-
-  const positions = [
-    [-1.2, 0, 0],
-    [-0.6, 1, 0],
-    [0.6, 1, 0],
-    [1.2, 0, 0],
-    [0.6, -1, 0],
-    [-0.6, -1, 0],
-    [1.8, 1, 0],
-    [2.8, 0.5, 0],
-    [2.5, -0.7, 0],
-    [1.3, -1.3, 0]
-  ];
-
-  const points = positions.map(
-    ([x, y, z]) => new THREE.Vector3(x, y, z)
-  );
-
-  const connections = [
-    [0, 1], [1, 2], [2, 3],
-    [3, 4], [4, 5], [5, 0],
-    [2, 6], [6, 7], [7, 8],
-    [8, 9], [9, 4]
-  ];
-
-  connections.forEach(([a, b]) => bond(points[a], points[b]));
-
-  points.forEach((p, i) => {
-    const color = [1, 3, 6, 8].includes(i)
-      ? 0x3366ff
-      : 0x333333;
-
-    atom(0.35, color, ...p.toArray());
-  });
-}
-function showBenzene() {
-  clearMolecule();
-
-  const carbons = [];
-  const hydrogens = [];
-
-  for (let i = 0; i < 6; i++) {
-    const angle = (i * Math.PI) / 3;
-
-    carbons.push(new THREE.Vector3(
-      1.2 * Math.cos(angle),
-      1.2 * Math.sin(angle),
-      0
-    ));
-
-    hydrogens.push(new THREE.Vector3(
-      2.1 * Math.cos(angle),
-      2.1 * Math.sin(angle),
-      0
-    ));
-  }
-
-  for (let i = 0; i < 6; i++) {
-    bond(carbons[i], carbons[(i + 1) % 6]);
-    bond(carbons[i], hydrogens[i]);
-
-    atom(0.35, 0x333333, ...carbons[i].toArray());
-    atom(0.25, 0xffffff, ...hydrogens[i].toArray());
-  }
-}
-  function showGlucose() {
-  clearMolecule();
-
-  const carbons = [];
-  const oxygens = [];
-
-  for (let i = 0; i < 6; i++) {
-    const angle = (i * Math.PI) / 3;
-
-    carbons.push(new THREE.Vector3(
-      1.2 * Math.cos(angle),
-      1.2 * Math.sin(angle),
-      0
-    ));
-  }
-
-  for (let i = 0; i < 6; i++) {
-    bond(carbons[i], carbons[(i + 1) % 6]);
-
-    const angle = (i * Math.PI) / 3;
-    oxygens.push(new THREE.Vector3(
-      2.1 * Math.cos(angle),
-      2.1 * Math.sin(angle),
-      0
-    ));
-
-    bond(carbons[i], oxygens[i]);
-
-    atom(0.35, 0x333333, ...carbons[i].toArray());
-    atom(0.3, 0xff3333, ...oxygens[i].toArray());
-  }
-}
-  function switchMolecule(index) {
-  currentMolecule = (index + MOLECULES.length) % MOLECULES.length;
-
-  if (currentMolecule === 0) {
-    showWater();
-  } else if (currentMolecule === 1) {
-    showCaffeine();
-  } else if (currentMolecule === 2) {
-    showAspirin();
-    } else if (currentMolecule === 3) {
-  showAdenine();
-  } else if (currentMolecule === 4) {
-    showEthanol();
-  } else if (currentMolecule === 5) {
-  showBenzene();
-} else if (currentMolecule === 6) {
-  showGlucose();
-}
-}
-
-
-  scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-
-  const light = new THREE.DirectionalLight(0xffffff, 2);
-  light.position.set(3, 5, 5);
-  scene.add(light);
-
-  function animate() {
-    requestAnimationFrame(animate);
+  function loop() {
+    frame = requestAnimationFrame(loop);
+    if (!dirty || !view) return;
+    dirty = false;
+    syncCamera();
     renderer.render(scene, camera);
   }
-  animate();
+  loop();
+
+  function clearGroup() {
+    for (const child of [...group.children]) {
+      group.remove(child);
+      child.geometry?.dispose();
+      child.material?.dispose();
+    }
+  }
+
+  function atomRadius(symbol) {
+    return data.atom_radius?.[symbol] ?? data.default_atom_radius;
+  }
+
+  function build(mol) {
+    const sphere = new THREE.SphereGeometry(1, SPHERE_SEGMENTS, SPHERE_SEGMENTS);
+    const materials = new Map();
+    const material = (color) => {
+      if (!materials.has(color)) materials.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.45 }));
+      return materials.get(color);
+    };
+    mol.symbols.forEach((symbol, i) => {
+      const mesh = new THREE.Mesh(sphere, material(data.element_colors[symbol] ?? data.fallback_color));
+      mesh.position.set(...mol.positions[i]);
+      mesh.scale.setScalar(atomRadius(symbol));
+      group.add(mesh);
+    });
+
+    // One cylinder per bond whatever its order, as in the Python app.
+    const cylinder = new THREE.CylinderGeometry(data.bond_radius, data.bond_radius, 1, CYLINDER_SEGMENTS);
+    for (const [a, b] of mol.bonds) {
+      const start = new THREE.Vector3(...mol.positions[a]);
+      const end = new THREE.Vector3(...mol.positions[b]);
+      const dir = end.clone().sub(start);
+      const mesh = new THREE.Mesh(cylinder, material(data.bond_color));
+      mesh.position.copy(start).add(end).multiplyScalar(0.5);
+      mesh.scale.set(1, dir.length(), 1);
+      mesh.quaternion.setFromUnitVectors(UP, dir.normalize());
+      group.add(mesh);
+    }
+  }
+
+  function setView(next) {
+    view = next;
+    dirty = true;
+  }
 
   return {
-    switchMolecule,
-    MOLECULES,
-    
-    rotate(dx, dy) {
-      molecule.rotation.y += dx * 5;
-      molecule.rotation.x += dy * 5;
+    /** Molecule names in the data file. */
+    names() {
+      return Object.keys(data.molecules);
     },
-    zoom(delta) {
-      camera.position.z = THREE.MathUtils.clamp(
-        camera.position.z - delta * 10,
-        3,
-        15
-      );
+
+    get current() {
+      return current;
     },
+
+    /** Draw a molecule and make PyVista's start view (fitted, isometric) the home view. */
+    load(name) {
+      const mol = data.molecules[name];
+      if (!mol) throw new Error(`Unknown molecule '${name}'`);
+      clearGroup();
+      build(mol);
+      current = name;
+      // Focal point is the box centre, as VTK's ResetCamera puts it (not exactly the origin).
+      const bounds = atomBounds(mol.positions, mol.symbols.map(atomRadius));
+      radius = bounds.radius;
+      home = homeCamera(bounds.center, bounds.radius, viewAngleDeg, camera.aspect);
+      setView(home);
+    },
+
+    /** Same as the Python app's ViewController.rotate (VTK Azimuth, Elevation, OrthogonalizeViewUp). */
+    rotate(azimuthDeg, elevationDeg) {
+      if (view) setView(rotateCamera(view, azimuthDeg, elevationDeg));
+    },
+
+    /** VTK Dolly: factor > 1 moves closer. Kept within a range so the molecule cannot be lost. */
+    zoom(factor) {
+      if (!view || !(factor > 0)) return;
+      const d = distance(view);
+      const target = Math.min(Math.max(d / factor, radius * 0.3), distance(home) * 20);
+      setView(dolly(view, d / target));
+    },
+
     reset() {
-      molecule.rotation.set(0, 0, 0);
-      camera.position.z = 7;
-    }
+      if (home) setView(home);
+    },
+
+    /** Camera for the task goals (same fields as the Python CameraView). */
+    cameraView() {
+      if (!view) return null;
+      return { position: [...view.position], focalPoint: [...view.focalPoint], viewAngleDeg };
+    },
+
+    dispose() {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      clearGroup();
+      renderer.dispose();
+      renderer.domElement.remove();
+    },
   };
 }
