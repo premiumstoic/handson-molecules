@@ -3,6 +3,18 @@
 Explore a 3D molecule with hand gestures from an ordinary webcam.
 Python + MediaPipe Hand Landmarker + PyVista (Qt window) + RDKit.
 
+## Milestones
+
+What was implemented for each milestone of CSCI 4250 (Group 2). Dates are from the commit history.
+
+| Milestone | Implemented |
+|---|---|
+| Proposal and plan (Sep 29) | Starter project: molecule viewer, webcam tracking thread, logging, and stubs for the gesture logic. |
+| **M1: tutorial and working gesture prototype** (Oct 13–22) | Gesture detection ported from Zach's JavaScript MVP (fist, pinch, open palm). Mo's first gesture controller (PR #1). Gestures mapped to the camera: fist + move rotates, pinch + move up/down zooms (changed from pinch spread, which could only zoom in), open palm held 1 s resets, any other shape moves nothing (the clutch). False-trigger reduction (One Euro smoothing, 5-of-7-frame vote, fast release). Status card from Ali's design and six molecules. Study mode with five tasks whose goals are checked from the 3D view, and log analysis. Tutorial code in `tutorial/`. Unit tests run on GitHub on every push. |
+| **M2: runnable paper prototype** (Nov 4) | Printable Wizard-of-Oz paper prototype kit and usage scenarios (course submission, not code). In parallel, Mo built a browser version with Three.js in [zach-conrad/HCI-Project](https://github.com/zach-conrad/HCI-Project) (PRs #1–#3, Oct 20–Nov 11). |
+| **M3: progress video and usability test plan** (Nov 17–18) | Step-by-step intro before the first task: the app, then each gesture on its own page with a try-it check, then the tasks; mouse condition gets its own page. Results screen after the last task. Study backend (`backend/`, Vercel) that hands out participant IDs and alternates the condition order, plus result uploads with an offline outbox. A once-per-second health line in the log, which found that macOS full screen stopped the window from updating; the window now maximizes instead. |
+| **M4: usability testing and final report** (Dec 8) | Usability testing with the study flow above, and this summary. |
+
 ## Setup
 
 With conda (recommended):
@@ -181,14 +193,16 @@ webcam -> tracking.py (thread) -> TrackingFrame -> app.py timer (30 Hz)
 - Status card: waiting, hand detected (gesture and hint), tracking lost, camera off; a bar
   fills while an open palm is held to reset
 - Keyboard controls for testing: arrow keys rotate, `+`/`-` zoom, `R` resets
-- CSV log of hand, gesture and action events in `logs/`
+- CSV log of hand, gesture and action events in `logs/`, with a health line every second
+- Study mode: step-by-step intro with gesture practice, five tasks checked automatically,
+  results screen, participant IDs and alternating condition order from the study backend,
+  and an admin page that collects results from every laptop
 
-## Next steps (in order)
+## Not done (ideas from the proposal)
 
-1. **Everyone:** set up, run the app, and confirm your hand skeleton appears in the preview.
-2. **Tuning:** adjust the thresholds in `gestures.THRESHOLDS` and the constants at the top
-   of `controller.py` and `filters.py` with people who haven't used the app. Add unit tests with
-   landmark arrays you record.
+- Switching molecules with a swipe gesture (the menu and `N` / `P` keys do it instead)
+- Pointing at an atom to see its element, two-handed control, and building or editing molecules
+- Large proteins from the Protein Data Bank (only small molecules from SMILES)
 
 ## Gesture set
 
@@ -212,6 +226,6 @@ CSCI 4250 Group 2. Task numbers (T1–T15) are from our implementation plan.
 | Member | Role | Contributions |
 |---|---|---|
 | Zach | Implementation | Gesture detection: the fist, pinch and open palm rules and their tests come from his JavaScript MVP, ported to `handson/gestures.py` and `tests/test_gestures.py` (T1) |
-| Mo | Implementation | First gesture-to-camera controller with unit tests (PR #1, T2) |
+| Mo | Implementation | First gesture-to-camera controller with unit tests (PR #1, T2); browser version with a Three.js molecule viewer and seven molecules in [zach-conrad/HCI-Project](https://github.com/zach-conrad/HCI-Project) |
 | Ahmet | Project management and QA | Test setup and GitHub workflow (T3); Python app, false-trigger reduction, status panel, study mode and results analysis (T5, T6, T8–T11) |
 | Ali | Video and UI design | Status card design and the gesture artwork in `handson/assets/` (T4) |
