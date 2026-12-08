@@ -129,3 +129,23 @@ def test_hold_progress_for_the_status_panel():
     c.update(HandShape.OPEN, hand_at(0.5, 0.5), now=0)
     c.update(HandShape.FIST, hand_at(0.5, 0.5), now=0.1)
     assert c.hold_progress == 0
+
+
+class FakePlotter:
+    """Records how the start view is set, without a 3D window."""
+
+    def __init__(self):
+        self.calls = []
+        self.camera_position = "wherever the last task left it"
+
+    def view_isometric(self, render=True):
+        self.calls.append("view_isometric")
+        self.camera_position = "iso"
+
+
+def test_every_task_starts_from_the_same_view():
+    controller = ViewController.__new__(ViewController)
+    controller.plotter = FakePlotter()
+    controller.set_home()
+    assert controller.plotter.calls == ["view_isometric"]
+    assert controller._home == "iso"
