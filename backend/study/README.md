@@ -12,7 +12,7 @@ extended into the full study client.
 
 ## Running a session
 
-Open **https://handson-study.vercel.app/study/** on the study laptop. No key and no setup:
+Open **https://handson.ryacs.com** on the study laptop. No key and no setup:
 
 1. The page gets the next participant ID by itself (P01, P02, ...; odd IDs gesture first, even IDs
    mouse first) and goes straight to the intro of the first condition. The ID and condition are in
@@ -38,7 +38,7 @@ started; drag rotates, the wheel zooms. Arrow keys, + / - and R work everywhere 
 
 The camera needs `https://` or `localhost`. An upload key in the link (`#key=...`) is still
 accepted and sent, but not needed. Locally: `cd backend && node dev-server.js`, then
-`http://localhost:8787/study/` (in-memory backend; admin page at `http://localhost:8787` with key
+`http://localhost:8787` (in-memory backend; admin page at `http://localhost:8787/admin` with key
 `dev-admin`).
 
 ## Results upload

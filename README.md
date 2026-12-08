@@ -120,7 +120,8 @@ camera images. Tell participants on the consent form that anonymous results are 
 2. In the Vercel project: Storage → create a **private** Blob store and connect it to the project.
 3. Settings → Environment Variables: `UPLOAD_KEY` (shared with the study laptops) and
    `ADMIN_KEY` (only for the team, for the results page). Redeploy.
-4. Open the deployment URL and enter the admin key to see results.
+4. Open `/admin` on the deployment and enter the admin key to see results. Ours is
+   https://handson.ryacs.com/admin (the same deployment is also at handson-study.vercel.app).
 
 **On each study laptop**, create `study_server.json` in the repository root (git-ignored):
 
@@ -137,7 +138,7 @@ participant's order and finished conditions.
 **Try it locally** without deploying: `cd backend && npm install && node dev-server.js`
 (in-memory, keys `dev-upload` / `dev-admin`), then run the app with
 `HANDSON_SERVER_URL=http://localhost:8787 HANDSON_UPLOAD_KEY=dev-upload` and open
-http://localhost:8787. Backend tests: `cd backend && npm test`.
+http://localhost:8787/admin. Backend tests: `cd backend && npm test`.
 
 ### Browser version (study in any browser, no install)
 
@@ -145,9 +146,9 @@ http://localhost:8787. Backend tests: `cd backend && npm test`.
 [zach-conrad/HCI-Project](https://github.com/zach-conrad/HCI-Project), brought in with its git
 history and turned into a study client that matches this Python app: the same six molecules,
 gestures, intro, five tasks, goal checks and backend. It runs MediaPipe and Three.js in the
-browser and is served with the backend at https://handson-study.vercel.app/study/.
+browser and is served with the backend at https://handson.ryacs.com (also under `/study/`).
 
-- Open https://handson-study.vercel.app/study/ — no key or setup: the page gets the next
+- Open https://handson.ryacs.com — no key or setup: the page gets the next
   participant ID and starts that person's first condition. The results page offers
   **Continue with the other condition** and **Next person**; reloading continues the current
   person. Keyless uploads are accepted only until `WEB_OPEN_UNTIL` (an ISO time set in Vercel),
@@ -159,7 +160,7 @@ browser and is served with the backend at https://handson-study.vercel.app/study
   cards or gesture constants, run `python scripts/export_web_data.py`; a test fails until the
   exported files in `backend/study/data/` are up to date. `goal_cases.json` makes sure the
   browser's goal checks give the same answers as `handson/goals.py`.
-- Local: `cd backend && node dev-server.js`, then http://localhost:8787/study/ (always open locally).
+- Local: `cd backend && node dev-server.js`, then http://localhost:8787 (always open locally).
 
 ## Tests
 

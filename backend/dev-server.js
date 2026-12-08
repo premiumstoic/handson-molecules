@@ -2,7 +2,7 @@
 // Keeps everything in memory, so it is empty again after a restart.
 //
 //   cd backend && node dev-server.js        # http://localhost:8787, keys "dev-upload" / "dev-admin"
-//   browser study app: http://localhost:8787/study/#key=dev-upload
+//   browser study app: http://localhost:8787/ (also /study/), admin page: http://localhost:8787/admin
 
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -49,7 +49,7 @@ const routes = {
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
-  if (url.pathname === '/' || url.pathname === '/admin.html') {
+  if (url.pathname === '/admin' || url.pathname === '/admin.html') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return res.end(await readFile(new URL('./admin.html', import.meta.url)));
   }
@@ -60,10 +60,8 @@ createServer(async (req, res) => {
   }
   if (url.pathname.startsWith('/study/')) return serveStudy(url.pathname, res);
   const route = routes[url.pathname];
-  if (!route) {
-    res.writeHead(404);
-    return res.end('Not found');
-  }
+  // Like the catch-all rewrite in vercel.json: the study app is also served from the root.
+  if (!route) return serveStudy('/study' + url.pathname, res);
   let raw = '';
   for await (const chunk of req) raw += chunk;
   req.body = raw;

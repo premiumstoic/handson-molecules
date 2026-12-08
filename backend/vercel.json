@@ -1,14 +1,16 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/admin.html" },
-    { "source": "/study/", "destination": "/study/index.html" }
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/", "destination": "/study/index.html" },
+    { "source": "/study/", "destination": "/study/index.html" },
+    { "source": "/((?!api/|study/|admin).+)", "destination": "/study/$1" }
   ],
   "redirects": [
     { "source": "/study", "destination": "/study/", "permanent": false }
   ],
   "headers": [
     {
-      "source": "/study/(.*)",
+      "source": "/(.*)",
       "headers": [{ "key": "Permissions-Policy", "value": "camera=(self)" }]
     }
   ]

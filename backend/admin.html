@@ -117,7 +117,7 @@ $('login').addEventListener('submit', async e => {
   const key = $('key').value.trim();
   $('message').textContent = 'Loading…';
   try {
-    const res = await fetch('api/results', { headers: { Authorization: `Bearer ${key}` }, cache: 'no-store' });
+    const res = await fetch('/api/results', { headers: { Authorization: `Bearer ${key}` }, cache: 'no-store' });
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || res.statusText);
     try { sessionStorage.setItem('adminKey', key); } catch {}
