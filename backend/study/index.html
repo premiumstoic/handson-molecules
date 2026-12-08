@@ -8,7 +8,8 @@
 </head>
 <body>
   <div id="app">
-    <!-- Pages stacked in one place, like the Python window's view stack: 3D view, intro, results, start. -->
+    <!-- Pages stacked in one place, like the Python window's view stack: 3D view, intro, results, start
+         (start only shows while a participant ID is fetched, or why the study can't run). -->
     <main id="main">
       <div id="viewer" class="page" hidden aria-label="3D molecule view"></div>
 
@@ -32,26 +33,13 @@
       <section id="start" class="page">
         <div class="start-box">
           <h1>HandsOn Molecules</h1>
-          <p class="muted">Study setup for the experimenter. The camera runs in this browser; no pictures or video leave it.</p>
-
-          <label class="field">Laptop label
-            <input id="laptop" type="text" maxlength="24" autocomplete="off" spellcheck="false" />
-          </label>
-
-          <p id="keyNote" class="note"></p>
-
-          <div class="row">
-            <button id="newBtn" type="button" class="primary">New participant</button>
-          </div>
-          <div class="row">
-            <input id="continueId" type="text" placeholder="P07" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Participant ID" />
-            <button id="continueBtn" type="button">Continue participant</button>
-          </div>
-          <div class="row">
-            <button id="exploreBtn" type="button" class="ghost">Explore freely</button>
-          </div>
-
+          <p id="startMsg" class="lead">Getting your participant ID…</p>
           <p id="startError" class="error" role="alert"></p>
+          <div id="startButtons" class="row" hidden>
+            <button id="retryBtn" type="button" class="primary" hidden>Try again</button>
+            <button id="exploreBtn" type="button" class="ghost" hidden>Explore freely</button>
+          </div>
+          <p class="muted small">The camera runs in this browser; no pictures or video leave it.</p>
           <p id="outboxNote" class="muted small"></p>
         </div>
       </section>
@@ -85,7 +73,8 @@
 
       <div id="help"></div>
       <div id="footer" class="small muted"><span id="fps"></span> <span id="uploadState"></span></div>
-      <button id="homeBtn" type="button" class="ghost small-btn" hidden>Back to start</button>
+      <button id="exploreLink" type="button" class="ghost small-btn" hidden>Explore freely (not recorded)</button>
+      <button id="homeBtn" type="button" class="ghost small-btn" hidden>Back to the study</button>
     </aside>
   </div>
 

@@ -69,7 +69,7 @@ test("a failed send keeps the record, and a retry sends it", async () => {
   assert.equal(box.lastError, "");
 });
 
-test("a wrong key (401) keeps everything", async () => {
+test("a wrong key in the link (401) keeps everything", async () => {
   const storage = new FakeStorage();
   const box = new Outbox({ storage, fetch: fakeFetch([401]), getKey: () => "wrong" });
   await box.submit(record([]));
@@ -78,16 +78,37 @@ test("a wrong key (401) keeps everything", async () => {
   assert.match(box.lastError, /401/);
 });
 
-test("without a key nothing is sent, and it goes once a key is there", async () => {
+test("without a key it is sent with no Authorization header", async () => {
   const storage = new FakeStorage();
   const fetch = fakeFetch([200]);
-  let key = "";
-  const box = new Outbox({ storage, fetch, getKey: () => key });
-  await box.submit(record([]));
-  assert.equal(fetch.calls.length, 0);
+  const box = new Outbox({ storage, fetch, getKey: () => "" });
+  assert.equal(await box.submit(record([])), 1);
+  assert.equal(fetch.calls.length, 1);
+  assert.equal("Authorization" in fetch.calls[0].init.headers, false);
+  assert.equal(fetch.calls[0].init.headers["Content-Type"], "application/json");
+  assert.equal(box.pending().length, 0);
+  // getKey may be left out altogether
+  const fetch2 = fakeFetch([200]);
+  assert.equal(await new Outbox({ storage, fetch: fetch2 }).submit(record([])), 1);
+  assert.equal("Authorization" in fetch2.calls[0].init.headers, false);
+});
+
+test("study closed (403): the record is kept and not retried on this page load", async () => {
+  const storage = new FakeStorage();
+  const fetch = fakeFetch([403, 200]);
+  const box = new Outbox({ storage, fetch });
+  assert.equal(await box.submit(record([])), 0);
+  assert.equal(box.closed, true);
+  assert.match(box.lastError, /closed/);
   assert.equal(box.pending().length, 1);
-  key = "k";
-  assert.equal(await box.sendPending(), 1);
+  assert.equal(await box.sendPending(), 0);                 // the 30 s retry does nothing
+  await box.submit(record([], { condition: "mouse" }));     // new results are kept too
+  assert.equal(fetch.calls.length, 1);
+  assert.equal(box.pending().length, 2);
+
+  const next = new Outbox({ storage, fetch: fakeFetch([200]) }); // the next page load sends them
+  assert.equal(await next.start({ setInterval: () => 1, clearInterval() {} }), 2);
+  assert.equal(next.pending().length, 0);
 });
 
 test("records left from an earlier page load are sent on start, then retried on a timer", async () => {

@@ -10,43 +10,49 @@ tracking, the fist / pinch / palm classifier in `gestures.js`, Ali's status card
 molecule viewer); their commits are in this folder's git history. It was merged into this repo and
 extended into the full study client.
 
-## Opening it
+## Running a session
 
-- Live: `https://handson-study.vercel.app/study/#key=<UPLOAD_KEY>`
-- Locally: `cd backend && node dev-server.js`, then `http://localhost:8787/study/#key=dev-upload`
-  (in-memory backend; admin page at `http://localhost:8787` with key `dev-admin`).
+Open **https://handson-study.vercel.app/study/** on the study laptop. No key and no setup:
 
-The camera needs `https://` or `localhost`. The key in the link is read once into this tab's
-session storage and removed from the address bar. Without a key only **Explore freely** works.
-
-## Experimenter flow
-
-1. Start page: set the laptop label (remembered), then
-   - **New participant** — gets the next ID (P01, P02, ...) and its condition order from the backend
-     (odd IDs gesture first, even IDs mouse first);
-   - **Continue participant** — type the ID; runs the condition not done yet on this browser,
-     else the order from the backend, else odd/even from the number;
-   - **Explore freely** — camera, gestures, mouse and a molecule menu; nothing is recorded.
-2. Intro pages for the condition: Back / Next or ← / →. Gesture pages say "✓ That's it!" once the
-   camera sees the gesture.
+1. The page gets the next participant ID by itself (P01, P02, ...; odd IDs gesture first, even IDs
+   mouse first) and goes straight to the intro of the first condition. The ID and condition are in
+   the yellow line of the side panel.
+2. Intro pages: Back / Next or ← / →. Gesture pages say "✓ That's it!" once the camera sees the
+   gesture.
 3. Keys: **T** start the next task, **Space** skip it, **F** mark a false trigger. A task ends by
    itself when its goal is held for 1 s, or after 90 s.
-4. Results page after the last task, with which condition is still left for the participant.
+4. Results page after the last task:
+   - **Continue with the … condition** — the other condition for the same participant;
+   - **Next person** — a new ID for the next participant, starting with their first condition.
+
+Reloading the page continues the current participant with the condition still to do. If the study
+server can't be reached, the page uses a local ID (`web-L1`, `web-L2`, ...) and keeps the results
+until the server is back. The browser study closes automatically at a set time; after that the page
+says "The browser study is closed." and only **Explore freely** works.
+
+**Explore freely** (side panel, on the intro and results pages): camera, gestures, mouse and a
+molecule menu; nothing is recorded or uploaded. **Back to the study** returns to the participant.
 
 Gesture condition: the mouse does nothing on the 3D view. Mouse condition: the camera is never
 started; drag rotates, the wheel zooms. Arrow keys, + / - and R work everywhere (for testing).
+
+The camera needs `https://` or `localhost`. An upload key in the link (`#key=...`) is still
+accepted and sent, but not needed. Locally: `cd backend && node dev-server.js`, then
+`http://localhost:8787/study/` (in-memory backend; admin page at `http://localhost:8787` with key
+`dev-admin`).
 
 ## Results upload
 
 After every task and at the end, the whole session record is sent to `POST /api/sessions` (same
 shape as the desktop app's, plus `client: "web"`, a short `browser` name, `camera`, `screen`).
 Records wait in `localStorage` until the backend answers, and are retried every 30 s and on the
-next page load, so a dropped network loses nothing.
+next page load, so a dropped network loses nothing. Once the study is closed (403) they stay in
+`localStorage` and are not retried until the page is opened again.
 
 ## Files
 
 ```
-index.html, style.css   page layout: 3D view / intro / results / start, side panel
+index.html, style.css   page layout: 3D view / intro / results / start (ID, closed), side panel
 app.js                  study flow, camera + MediaPipe loop, mouse input, status card
 upload.js               upload queue (Outbox) and record helpers
 gestures.js             per-frame classifier + GestureFilter (port of handson/gestures.py)

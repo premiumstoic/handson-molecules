@@ -15,6 +15,7 @@ import { makeHandler as results } from './api/results.js';
 
 process.env.UPLOAD_KEY ??= 'dev-upload';
 process.env.ADMIN_KEY ??= 'dev-admin';
+process.env.WEB_OPEN_UNTIL ??= '2999-01-01T00:00:00Z';  // keyless browser study always open locally
 const PORT = Number(process.env.PORT || 8787);
 const store = memoryStore();
 const STUDY = fileURLToPath(new URL('./study', import.meta.url));

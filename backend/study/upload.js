@@ -1,23 +1,25 @@
 // Upload queue for study results, the browser twin of handson/remote.py Uploader.
 // Every record is stored in localStorage first, so a closed tab or a dropped network loses
 // nothing: what is not sent yet is retried every 30 s and the next time the page opens.
-// Storage and fetch are passed in, so tests/upload.test.mjs runs it with fakes.
+// No key is needed (the backend takes browser results while the study is open); a key from the
+// link is sent if there is one. Storage and fetch are passed in, so tests/upload.test.mjs runs it with fakes.
 
 export const RETRY_EVERY_MS = 30_000;
 const PREFIX = "handson.outbox.";
 
 export class Outbox {
   /**
-   * @param {{storage: Storage, fetch: Function, getKey: () => string, url?: string, onChange?: Function}} options
-   *   getKey is read at send time, so a key entered later still sends what is queued.
+   * @param {{storage: Storage, fetch: Function, getKey?: () => string, url?: string, onChange?: Function}} options
+   *   getKey is read at send time; an empty key sends without an Authorization header.
    */
-  constructor({ storage, fetch, getKey, url = "/api/sessions", onChange = () => {} }) {
+  constructor({ storage, fetch, getKey = () => "", url = "/api/sessions", onChange = () => {} }) {
     this.storage = storage;
     this.fetch = fetch;
     this.getKey = getKey;
     this.url = url;
     this.onChange = onChange;
     this.lastError = "";
+    this.closed = false;   // the backend said 403 (study closed): keep records, stop until the next page load
     this._sending = null;
     this._again = false;
     this._timer = null;
@@ -48,7 +50,8 @@ export class Outbox {
   /**
    * Send everything waiting; resolves to how many were sent. A record is removed only after
    * a 2xx answer. The first failure stops the round (like the Python app), the rest waits for
-   * the next retry. Calls during a round are folded into one more round afterwards.
+   * the next retry; a 403 (study closed) stops retrying for this page load. A 401 (wrong key
+   * in the link) keeps everything too. Calls during a round are folded into one more round afterwards.
    */
   sendPending() {
     if (this._sending) {
@@ -70,11 +73,10 @@ export class Outbox {
   }
 
   async _round() {
+    if (this.closed) return 0;
     const key = this.getKey();
-    if (!key) {
-      if (this.pending().length) this.lastError = "No upload key";
-      return 0;
-    }
+    const headers = { "Content-Type": "application/json" };
+    if (key) headers.Authorization = `Bearer ${key}`;
     let sent = 0;
     for (const name of this.pending()) {
       const text = this.storage.getItem(name);
@@ -83,11 +85,16 @@ export class Outbox {
       try {
         const res = await this.fetch(this.url, {
           method: "POST",
-          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+          headers,
           body: text,
         });
         ok = res.ok;
-        if (!ok) this.lastError = `${res.status} from the study backend`;
+        if (res.status === 403) {
+          this.closed = true;
+          this.lastError = "the study is closed";
+        } else if (!ok) {
+          this.lastError = `${res.status} from the study backend`;
+        }
       } catch (err) {
         this.lastError = `Offline (${err?.message || err})`;
       }
