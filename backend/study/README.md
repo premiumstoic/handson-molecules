@@ -1,50 +1,62 @@
-# HCI-Project — Hand Gesture Detector
+# HandsOn Molecules — browser study client
 
-A simple web app that uses your webcam to detect three hand gestures in real time:
+The browser version of the HandsOn Molecules study: the same molecules, gestures, tasks, intro
+pages and study backend as the Python desktop app (`handson/`), runnable from a URL on any laptop
+with a webcam, no install. Results go to the same backend tagged `client: "web"`, and the admin page
+keeps them apart from the desktop results (Desktop / Web / All filter).
 
-| Gesture | How to make it |
-|---|---|
-| **Fist** | Curl all four fingers into your palm |
-| **Pinch** | Touch your thumb tip to your index fingertip |
-| **Palm** | Open hand, all fingers spread |
+Originally written by **Mo and Zach** as a standalone hand gesture detector (MediaPipe hand
+tracking, the fist / pinch / palm classifier in `gestures.js`, Ali's status card, a Three.js
+molecule viewer); their commits are in this folder's git history. It was merged into this repo and
+extended into the full study client.
 
-If no hand is seen for a moment (or the camera stops), the app shows **Tracking Lost — Please check lighting and camera**.
+## Opening it
 
-Everything runs in the browser. Video never leaves your computer.
+- Live: `https://handson-study.vercel.app/study/#key=<UPLOAD_KEY>`
+- Locally: `cd backend && node dev-server.js`, then `http://localhost:8787/study/#key=dev-upload`
+  (in-memory backend; admin page at `http://localhost:8787` with key `dev-admin`).
 
-## Running it
+The camera needs `https://` or `localhost`. The key in the link is read once into this tab's
+session storage and removed from the address bar. Without a key only **Explore freely** works.
 
-The camera only works on `https://` or `localhost`, so open it through a local server rather than double-clicking `index.html`:
+## Experimenter flow
 
-```bash
-# any of these, from the project folder
-npx serve .
-python3 -m http.server 8000   # then open http://localhost:8000
-```
+1. Start page: set the laptop label (remembered), then
+   - **New participant** — gets the next ID (P01, P02, ...) and its condition order from the backend
+     (odd IDs gesture first, even IDs mouse first);
+   - **Continue participant** — type the ID; runs the condition not done yet on this browser,
+     else the order from the backend, else odd/even from the number;
+   - **Explore freely** — camera, gestures, mouse and a molecule menu; nothing is recorded.
+2. Intro pages for the condition: Back / Next or ← / →. Gesture pages say "✓ That's it!" once the
+   camera sees the gesture.
+3. Keys: **T** start the next task, **Space** skip it, **F** mark a false trigger. A task ends by
+   itself when its goal is held for 1 s, or after 90 s.
+4. Results page after the last task, with which condition is still left for the participant.
 
-Click **Start camera**, allow camera access, and hold your hand up.
+Gesture condition: the mouse does nothing on the 3D view. Mouse condition: the camera is never
+started; drag rotates, the wheel zooms. Arrow keys, + / - and R work everywhere (for testing).
 
-It also works as-is on GitHub Pages (Settings → Pages → deploy from `main`).
+## Results upload
 
-## How it works
-
-1. **Hand tracking** — [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) finds 21 landmarks on the hand each frame (loaded from a CDN).
-2. **Classification** (`gestures.js`) — simple geometric rules, all scaled by hand size so distance from the camera doesn't matter:
-   - *Pinch*: thumb tip and index tip are very close, and the index is still reaching out (not folded into a fist).
-   - *Palm*: all four fingertips are farther from the wrist than their middle joints, and the thumb is out.
-   - *Fist*: the fingertips are curled back toward the wrist.
-3. **Smoothing** — a gesture has to win 5 of the last 7 frames before the display changes, so it doesn't flicker.
-4. **Tracking lost** — no hand for 700 ms, a camera error, or the camera being unplugged.
-
-Thresholds live at the top of `gestures.js` (`THRESHOLDS`) if you want to tune them.
+After every task and at the end, the whole session record is sent to `POST /api/sessions` (same
+shape as the desktop app's, plus `client: "web"`, a short `browser` name, `camera`, `screen`).
+Records wait in `localStorage` until the backend answers, and are retried every 30 s and on the
+next page load, so a dropped network loses nothing.
 
 ## Files
 
 ```
-index.html          page layout
-style.css           styling (card colors match the design mockup)
-app.js              camera, MediaPipe setup, UI updates
-gestures.js         gesture rules + smoothing
-assets/             gesture artwork
-tests/              node tests for the classifier (npm test)
+index.html, style.css   page layout: 3D view / intro / results / start, side panel
+app.js                  study flow, camera + MediaPipe loop, mouse input, status card
+upload.js               upload queue (Outbox) and record helpers
+gestures.js             per-frame classifier + GestureFilter (port of handson/gestures.py)
+controller.js           gesture -> rotate / zoom / reset commands (handson/controller.py)
+molecule.js, camera.js  Three.js viewer with a VTK-like camera (same views as PyVista)
+goals.js, session.js    task goals and study session (handson/goals.py, handson/study.py)
+data/                   molecules, tasks, intro, status texts exported from Python
+assets/                 status icons and intro pictures
+tests/                  node tests (cd backend && npm test)
 ```
+
+`data/` is generated: run `python scripts/export_web_data.py` after changing the Python molecules,
+tasks or texts. Gesture thresholds live in `data/study.json`, taken from `handson/gestures.py`.

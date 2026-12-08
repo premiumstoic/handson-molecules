@@ -3,58 +3,91 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hand Gesture Detector</title>
+  <title>HandsOn Molecules</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <h1>Hand Gesture Detector</h1>
-    <p class="sub">Show your hand to the camera: <strong>Fist</strong>, <strong>Pinch</strong>, or <strong>Palm</strong>.</p>
-  </header>
+  <div id="app">
+    <!-- Pages stacked in one place, like the Python window's view stack: 3D view, intro, results, start. -->
+    <main id="main">
+      <div id="viewer" class="page" hidden aria-label="3D molecule view"></div>
 
-  <main>
-    <section class="camera">
-      <div class="video-wrap">
+      <section id="intro" class="page" hidden>
+        <div class="intro-body">
+          <h1 id="introTitle"></h1>
+          <img id="introImage" alt="" hidden />
+          <div id="introText"></div>
+          <p id="introTry" hidden></p>
+          <p id="introNote" hidden>Experimenter: press T to start task 1.</p>
+        </div>
+        <nav class="intro-nav">
+          <button id="introBack" type="button">◀&nbsp; Back</button>
+          <span id="introSteps"></span>
+          <button id="introNext" type="button">Next &nbsp;▶</button>
+        </nav>
+      </section>
+
+      <section id="results" class="page" hidden></section>
+
+      <section id="start" class="page">
+        <div class="start-box">
+          <h1>HandsOn Molecules</h1>
+          <p class="muted">Study setup for the experimenter. The camera runs in this browser; no pictures or video leave it.</p>
+
+          <label class="field">Laptop label
+            <input id="laptop" type="text" maxlength="24" autocomplete="off" spellcheck="false" />
+          </label>
+
+          <p id="keyNote" class="note"></p>
+
+          <div class="row">
+            <button id="newBtn" type="button" class="primary">New participant</button>
+          </div>
+          <div class="row">
+            <input id="continueId" type="text" placeholder="P07" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Participant ID" />
+            <button id="continueBtn" type="button">Continue participant</button>
+          </div>
+          <div class="row">
+            <button id="exploreBtn" type="button" class="ghost">Explore freely</button>
+          </div>
+
+          <p id="startError" class="error" role="alert"></p>
+          <p id="outboxNote" class="muted small"></p>
+        </div>
+      </section>
+    </main>
+
+    <aside id="side">
+      <div id="preview">
         <video id="video" autoplay playsinline muted></video>
         <canvas id="overlay"></canvas>
-        <div id="startPanel" class="start-panel">
-          <button id="startBtn">Start camera</button>
-          <p id="loadMsg" class="load-msg">Camera runs locally in your browser. Nothing is uploaded.</p>
-        </div>
-      </div>
-      <label class="toggle"><input type="checkbox" id="showSkeleton" checked /> Show hand skeleton</label>
-    </section>
-
-    <section class="status">
-      <div id="card" class="card idle" aria-live="polite">
-        <div id="cardTitle" class="card-title">Waiting</div>
-        <img id="cardImg" class="card-img" src="assets/palm.png" alt="" />
-        <div id="cardLabel" class="card-label">Press Start</div>
-        <div id="cardHint" class="card-hint"></div>
+        <div id="previewMsg">Camera off</div>
       </div>
 
-      <div class="legend">
-        <div class="mini" data-g="fist"><img src="assets/fist.png" alt="" /><span>Fist</span></div>
-        <div class="mini" data-g="pinch"><img src="assets/pinch.png" alt="" /><span>Pinch</span></div>
-        <div class="mini" data-g="palm"><img src="assets/palm.png" alt="" /><span>Palm</span></div>
+      <div id="studyLine" hidden></div>
+      <div id="taskBox" hidden></div>
+
+      <div id="card" aria-live="polite">
+        <div id="cardTitle"></div>
+        <img id="cardIcon" alt="" />
+        <div id="cardLabel"></div>
+        <div id="cardHint"></div>
+        <div id="cardProgress"><div id="cardProgressFill"></div></div>
       </div>
-    </section>
-    <section class="molecule-section">
-  <h2>3D Molecule Viewer</h2>
-  <p>Use hand gestures to rotate, zoom, and reset the molecule.</p>
-    <label for="moleculeSelect">Choose a molecule:</label>
-<select id="moleculeSelect">
-  <option value="0">Water</option>
-  <option value="1">Caffeine</option>
-  <option value="2">Aspirin</option>
-  <option value="3">Adenine</option>
-  <option value="4">Ethanol</option>
-  <option value="5">Benzene</option>
-  <option value="6">Glucose</option>
-</select>  
-  <div id="moleculeViewer" style="width:100%; height:400px;"></div>
-</section>
-  </main>
+
+      <div id="legend">
+        <div class="mini" data-g="fist" title="Fist"><img src="assets/fist.png" alt="Fist" /></div>
+        <div class="mini" data-g="pinch" title="Pinch"><img src="assets/pinch.png" alt="Pinch" /></div>
+        <div class="mini" data-g="palm" title="Open palm"><img src="assets/palm.png" alt="Open palm" /></div>
+      </div>
+
+      <select id="moleculeSelect" aria-label="Molecule" hidden></select>
+
+      <div id="help"></div>
+      <div id="footer" class="small muted"><span id="fps"></span> <span id="uploadState"></span></div>
+      <button id="homeBtn" type="button" class="ghost small-btn" hidden>Back to start</button>
+    </aside>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>
