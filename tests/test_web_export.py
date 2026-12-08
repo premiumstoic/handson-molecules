@@ -32,13 +32,27 @@ def same_version(a: str, b: str) -> bool:
     return [int(part) for part in a.split(".")] == [int(part) for part in b.split(".")]
 
 
+def matches(fresh, committed, tol: float = 0.01) -> bool:
+    """Equal, except that numbers may differ by tol: the same RDKit gives coordinates that differ
+    by about 0.001 Angstrom on Intel Linux and Apple silicon, far below anything on screen."""
+    if isinstance(fresh, dict) and isinstance(committed, dict):
+        return fresh.keys() == committed.keys() and all(matches(fresh[k], committed[k], tol) for k in fresh)
+    if isinstance(fresh, list) and isinstance(committed, list):
+        return len(fresh) == len(committed) and all(matches(a, b, tol) for a, b in zip(fresh, committed))
+    if isinstance(fresh, float) or isinstance(committed, float):
+        return isinstance(fresh, (int, float)) and isinstance(committed, (int, float)) \
+            and not isinstance(fresh, bool) and not isinstance(committed, bool) and abs(fresh - committed) <= tol
+    return fresh == committed
+
+
 def test_committed_data_is_up_to_date(tmp_path):
     # RDKit's 3D embedding changes between releases, so only the pinned version reproduces the files.
     if not same_version(rdkit.__version__, pinned_rdkit()):
         pytest.skip(f"RDKit {rdkit.__version__} is installed; the data was exported with {pinned_rdkit()}")
     export_web_data.export(tmp_path / "data")
     for name in FILES:
-        assert (tmp_path / "data" / name).read_bytes() == (DATA / name).read_bytes(), \
+        fresh = json.loads((tmp_path / "data" / name).read_text(encoding="utf-8"))
+        assert matches(fresh, load(name)), \
             f"backend/study/data/{name} is out of date: run `python scripts/export_web_data.py`"
     for image in (tmp_path / "assets").iterdir():
         assert image.read_bytes() == (ASSETS / image.name).read_bytes(), \
