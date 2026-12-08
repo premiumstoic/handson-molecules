@@ -22,8 +22,10 @@ class ViewController:
         self._release()
 
     def set_home(self) -> None:
-        """Fit the camera to what is drawn and make that the view reset() returns to."""
-        self.plotter.reset_camera()
+        """Fit the camera to what is drawn, from the same isometric direction every time, and make
+        that the view reset() returns to. reset_camera() alone keeps the current direction, so
+        each study task would start from wherever the previous one was left."""
+        self.plotter.view_isometric(render=False)
         self._home = self.plotter.camera_position
 
     # --- Camera actions (already working; used by keyboard shortcuts) ---
