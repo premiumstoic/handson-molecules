@@ -2,7 +2,11 @@
 
 import importlib.util
 import json
+import re
 from pathlib import Path
+
+import pytest
+import rdkit
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "backend" / "study" / "data"
@@ -19,7 +23,19 @@ def load(name: str):
     return json.loads((DATA / name).read_text(encoding="utf-8"))
 
 
+def pinned_rdkit() -> str:
+    return re.search(r"^rdkit==(\S+)", (ROOT / "requirements.txt").read_text(), re.M).group(1)
+
+
+def same_version(a: str, b: str) -> bool:
+    """RDKit reports "2026.03.6" while pip pins "2026.3.6"."""
+    return [int(part) for part in a.split(".")] == [int(part) for part in b.split(".")]
+
+
 def test_committed_data_is_up_to_date(tmp_path):
+    # RDKit's 3D embedding changes between releases, so only the pinned version reproduces the files.
+    if not same_version(rdkit.__version__, pinned_rdkit()):
+        pytest.skip(f"RDKit {rdkit.__version__} is installed; the data was exported with {pinned_rdkit()}")
     export_web_data.export(tmp_path / "data")
     for name in FILES:
         assert (tmp_path / "data" / name).read_bytes() == (DATA / name).read_bytes(), \

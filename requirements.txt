@@ -4,6 +4,6 @@ opencv-contrib-python
 pyvista>=0.43
 pyvistaqt>=0.11
 PySide6>=6.6
-rdkit>=2023.9
+rdkit==2026.3.6  # pinned: other versions build different 3D coordinates (see tests/test_web_export.py)
 numpy
 pytest
