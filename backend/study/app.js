@@ -506,6 +506,8 @@ function onKey(e) {
   const action = actions[key];
   if (!action) return;
   e.preventDefault();
+  // A held T would auto-repeat and skip every task in a few milliseconds (T skips the running task).
+  if (e.repeat && inStudy && (key === "t" || key === " " || key === "f")) return;
   action();
   if (inStudy) refreshStudy();
 }
