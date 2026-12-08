@@ -5,13 +5,18 @@ import json
 import re
 from pathlib import Path
 
+import numpy as np
 import pytest
 import rdkit
+
+from handson import study
+from handson.goals import CameraView
+from handson.molecule import Molecule
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "backend" / "study" / "data"
 ASSETS = ROOT / "backend" / "study" / "assets"
-FILES = ("molecules.json", "study.json", "goal_cases.json")
+FILES = ("molecules.json", "study.json")  # goal_cases.json is checked case by case below
 GOAL_TYPES = {"FaceAtom", "RingEdgeOn", "RingFillsView", "MoleculeSmall"}
 
 _spec = importlib.util.spec_from_file_location("export_web_data", ROOT / "scripts" / "export_web_data.py")
@@ -83,3 +88,22 @@ def test_goal_cases_cover_both_outcomes_for_every_task():
         outcomes = {case["met"] for case in cases
                     if case["molecule"] == task["molecule"] and case["goal"] == task["goal"]}
         assert outcomes == {True, False}, task["text"]
+
+
+def test_goal_cases_agree_with_the_python_goals():
+    """Each committed case, rechecked by goals.py on the committed coordinates.
+
+    Regenerating the cases is not compared, because the views are built from the geometry and
+    can come out mirrored or drop a near-threshold case on another platform.
+    """
+    data = load("molecules.json")["molecules"]
+    molecules = {name: Molecule(name, m["symbols"], np.array(m["positions"]),
+                                [tuple(b) for b in m["bonds"]], [tuple(r) for r in m["rings"]])
+                 for name, m in data.items()}
+    goals = {(t.molecule, json.dumps(export_web_data.goal_json(t.goal), sort_keys=True)): t.goal
+             for t in study.TASKS}
+    for case in load("goal_cases.json"):
+        goal = goals[(case["molecule"], json.dumps(case["goal"], sort_keys=True))]
+        view = CameraView(np.array(case["view"]["position"]), np.array(case["view"]["focalPoint"]),
+                          case["view"]["viewAngleDeg"])
+        assert bool(goal.met(molecules[case["molecule"]], view)) == case["met"], case
