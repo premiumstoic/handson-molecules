@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HandsOn Molecules</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Pages stacked in one place, like the Python window's view stack: 3D view, intro, results, start. -->
+    <main id="main">
+      <div id="viewer" class="page" hidden aria-label="3D molecule view"></div>
+
+      <section id="intro" class="page" hidden>
+        <div class="intro-body">
+          <h1 id="introTitle"></h1>
+          <img id="introImage" alt="" hidden />
+          <div id="introText"></div>
+          <p id="introTry" hidden></p>
+          <p id="introNote" hidden>Experimenter: press T to start task 1.</p>
+        </div>
+        <nav class="intro-nav">
+          <button id="introBack" type="button">◀&nbsp; Back</button>
+          <span id="introSteps"></span>
+          <button id="introNext" type="button">Next &nbsp;▶</button>
+        </nav>
+      </section>
+
+      <section id="results" class="page" hidden></section>
+
+      <section id="start" class="page">
+        <div class="start-box">
+          <h1>HandsOn Molecules</h1>
+          <p class="muted">Study setup for the experimenter. The camera runs in this browser; no pictures or video leave it.</p>
+
+          <label class="field">Laptop label
+            <input id="laptop" type="text" maxlength="24" autocomplete="off" spellcheck="false" />
+          </label>
+
+          <p id="keyNote" class="note"></p>
+
+          <div class="row">
+            <button id="newBtn" type="button" class="primary">New participant</button>
+          </div>
+          <div class="row">
+            <input id="continueId" type="text" placeholder="P07" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Participant ID" />
+            <button id="continueBtn" type="button">Continue participant</button>
+          </div>
+          <div class="row">
+            <button id="exploreBtn" type="button" class="ghost">Explore freely</button>
+          </div>
+
+          <p id="startError" class="error" role="alert"></p>
+          <p id="outboxNote" class="muted small"></p>
+        </div>
+      </section>
+    </main>
+
+    <aside id="side">
+      <div id="preview">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div id="previewMsg">Camera off</div>
+      </div>
+
+      <div id="studyLine" hidden></div>
+      <div id="taskBox" hidden></div>
+
+      <div id="card" aria-live="polite">
+        <div id="cardTitle"></div>
+        <img id="cardIcon" alt="" />
+        <div id="cardLabel"></div>
+        <div id="cardHint"></div>
+        <div id="cardProgress"><div id="cardProgressFill"></div></div>
+      </div>
+
+      <div id="legend">
+        <div class="mini" data-g="fist" title="Fist"><img src="assets/fist.png" alt="Fist" /></div>
+        <div class="mini" data-g="pinch" title="Pinch"><img src="assets/pinch.png" alt="Pinch" /></div>
+        <div class="mini" data-g="palm" title="Open palm"><img src="assets/palm.png" alt="Open palm" /></div>
+      </div>
+
+      <select id="moleculeSelect" aria-label="Molecule" hidden></select>
+
+      <div id="help"></div>
+      <div id="footer" class="small muted"><span id="fps"></span> <span id="uploadState"></span></div>
+      <button id="homeBtn" type="button" class="ghost small-btn" hidden>Back to start</button>
+    </aside>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

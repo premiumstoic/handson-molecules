@@ -3,6 +3,18 @@
 Explore a 3D molecule with hand gestures from an ordinary webcam.
 Python + MediaPipe Hand Landmarker + PyVista (Qt window) + RDKit.
 
+## Milestones
+
+What was implemented for each milestone of CSCI 4250 (Group 2). Dates are from the commit history.
+
+| Milestone | Implemented |
+|---|---|
+| Proposal and plan (Sep 29) | Starter project: molecule viewer, webcam tracking thread, logging, and stubs for the gesture logic. |
+| **M1: tutorial and working gesture prototype** (Oct 13–22) | Gesture detection ported from Zach's JavaScript MVP (fist, pinch, open palm). Mo's first gesture controller (PR #1). Gestures mapped to the camera: fist + move rotates, pinch + move up/down zooms (changed from pinch spread, which could only zoom in), open palm held 1 s resets, any other shape moves nothing (the clutch). False-trigger reduction (One Euro smoothing, 5-of-7-frame vote, fast release). Status card from Ali's design and six molecules. Study mode with five tasks whose goals are checked from the 3D view, and log analysis. Tutorial code in `tutorial/`. Unit tests run on GitHub on every push. |
+| **M2: runnable paper prototype** (Nov 4) | Printable Wizard-of-Oz paper prototype kit and usage scenarios (course submission, not code). In parallel, Mo built a browser version with Three.js in [zach-conrad/HCI-Project](https://github.com/zach-conrad/HCI-Project) (PRs #1–#3, Oct 20–Nov 11). |
+| **M3: progress video and usability test plan** (Nov 17–18) | Step-by-step intro before the first task: the app, then each gesture on its own page with a try-it check, then the tasks; mouse condition gets its own page. Results screen after the last task. Study backend (`backend/`, Vercel) that hands out participant IDs and alternates the condition order, plus result uploads with an offline outbox. A once-per-second health line in the log, which found that macOS full screen stopped the window from updating; the window now maximizes instead. |
+| **M4: usability testing and final report** (Dec 8) | Every study task now starts from the same view. Mo and Zach's browser app merged into this repo (with its history) as a browser study client that reads its molecules, tasks and texts from the Python app (`backend/study/`, see "Browser version"); web sessions are tagged and kept apart on the admin page. Usability testing and this summary. |
+
 ## Setup
 
 With conda (recommended):
@@ -127,6 +139,27 @@ participant's order and finished conditions.
 `HANDSON_SERVER_URL=http://localhost:8787 HANDSON_UPLOAD_KEY=dev-upload` and open
 http://localhost:8787. Backend tests: `cd backend && npm test`.
 
+### Browser version (study in any browser, no install)
+
+`backend/study/` is the browser app Mo and Zach built in
+[zach-conrad/HCI-Project](https://github.com/zach-conrad/HCI-Project), brought in with its git
+history and turned into a study client that matches this Python app: the same six molecules,
+gestures, intro, five tasks, goal checks and backend. It runs MediaPipe and Three.js in the
+browser and is served with the backend at https://handson-study.vercel.app/study/.
+
+- Open `https://handson-study.vercel.app/study/#key=<UPLOAD_KEY>` once on a laptop: the key is
+  stored for that browser tab and removed from the address bar. Then **New participant** or
+  **Continue participant**, as with `--participant new` / `--participant P07`. Without a key only
+  **Explore freely** works.
+- Web sessions are tagged `client: web` and the admin page shows them only under its **Web**
+  filter; the gesture-vs-mouse numbers use the desktop (Python) sessions, since cameras and
+  rendering differ between browsers.
+- The Python app is the source of truth. After changing molecules, tasks, intro texts, status
+  cards or gesture constants, run `python scripts/export_web_data.py`; a test fails until the
+  exported files in `backend/study/data/` are up to date. `goal_cases.json` makes sure the
+  browser's goal checks give the same answers as `handson/goals.py`.
+- Local: `cd backend && node dev-server.js`, then http://localhost:8787/study/#key=dev-upload.
+
 ## Tests
 
 ```bash
@@ -153,6 +186,8 @@ handson/
   logger.py      CSV event log per session, saved in logs/
   study.py       study session: participant, condition, task markers
 backend/         Vercel API + admin page that collects study results (see "Study backend")
+backend/study/   browser study client, Mo & Zach's app (see "Browser version")
+scripts/export_web_data.py   Python data -> backend/study/data for the browser client
 tutorial/        M1 tutorial code (MediaPipe, RDKit, PyVista), see tutorial/README.md
 scripts/download_model.py
 scripts/analyze_logs.py   study logs -> task times and false triggers (logic in handson/analysis.py)
@@ -181,14 +216,16 @@ webcam -> tracking.py (thread) -> TrackingFrame -> app.py timer (30 Hz)
 - Status card: waiting, hand detected (gesture and hint), tracking lost, camera off; a bar
   fills while an open palm is held to reset
 - Keyboard controls for testing: arrow keys rotate, `+`/`-` zoom, `R` resets
-- CSV log of hand, gesture and action events in `logs/`
+- CSV log of hand, gesture and action events in `logs/`, with a health line every second
+- Study mode: step-by-step intro with gesture practice, five tasks checked automatically,
+  results screen, participant IDs and alternating condition order from the study backend,
+  and an admin page that collects results from every laptop
 
-## Next steps (in order)
+## Not done (ideas from the proposal)
 
-1. **Everyone:** set up, run the app, and confirm your hand skeleton appears in the preview.
-2. **Tuning:** adjust the thresholds in `gestures.THRESHOLDS` and the constants at the top
-   of `controller.py` and `filters.py` with people who haven't used the app. Add unit tests with
-   landmark arrays you record.
+- Switching molecules with a swipe gesture (the menu and `N` / `P` keys do it instead)
+- Pointing at an atom to see its element, two-handed control, and building or editing molecules
+- Large proteins from the Protein Data Bank (only small molecules from SMILES)
 
 ## Gesture set
 
@@ -212,6 +249,6 @@ CSCI 4250 Group 2. Task numbers (T1–T15) are from our implementation plan.
 | Member | Role | Contributions |
 |---|---|---|
 | Zach | Implementation | Gesture detection: the fist, pinch and open palm rules and their tests come from his JavaScript MVP, ported to `handson/gestures.py` and `tests/test_gestures.py` (T1) |
-| Mo | Implementation | First gesture-to-camera controller with unit tests (PR #1, T2) |
+| Mo | Implementation | First gesture-to-camera controller with unit tests (PR #1, T2); browser version with a Three.js molecule viewer and seven molecules in [zach-conrad/HCI-Project](https://github.com/zach-conrad/HCI-Project) |
 | Ahmet | Project management and QA | Test setup and GitHub workflow (T3); Python app, false-trigger reduction, status panel, study mode and results analysis (T5, T6, T8–T11) |
 | Ali | Video and UI design | Status card design and the gesture artwork in `handson/assets/` (T4) |

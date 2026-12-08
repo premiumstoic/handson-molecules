@@ -40,6 +40,22 @@ test('bad records are refused', () => {
   assert.doesNotThrow(() => cleanSession({ participant: 'laptop-a-L3', condition: 'mouse', session_id: 'abc12345' }));
 });
 
+test('sessions say which app sent them; old records count as desktop', () => {
+  const base = { participant: 'P01', condition: 'gesture', session_id: 'abc12345' };
+  assert.equal(cleanSession(base).client, 'desktop');
+  assert.equal(cleanSession({ ...base, client: 'web' }).client, 'web');
+  assert.equal(cleanSession({ ...base, client: 'desktop' }).client, 'desktop');
+  assert.equal(cleanSession({ ...base, client: 'phone' }).client, 'desktop');
+  assert.equal(cleanSession({ ...base, client: ['web'] }).client, 'desktop');
+});
+
+test('the browser name is kept as short text', () => {
+  const base = { participant: 'P01', condition: 'mouse', session_id: 'abc12345', client: 'web' };
+  assert.equal(cleanSession({ ...base, browser: 'Chrome 131 / macOS' }).browser, 'Chrome 131 / macOS');
+  assert.equal(cleanSession({ ...base, browser: 'x'.repeat(300) }).browser.length, 120);
+  assert.equal('browser' in cleanSession({ ...base, browser: { name: 'Chrome' } }), false);
+});
+
 test('the API needs the upload key', async () => {
   process.env.UPLOAD_KEY = 'secret';
   const store = memoryStore();

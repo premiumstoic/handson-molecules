@@ -7,11 +7,11 @@
 <style>
   :root {
     --bg: #f6f7f8; --card: #ffffff; --ink: #1d2733; --muted: #5d6f80; --line: #dde3e8;
-    --gesture: #2f8f7f; --mouse: #c58a12; --bad: #b3412f;
+    --gesture: #2f8f7f; --mouse: #c58a12; --web: #3d6fb0; --bad: #b3412f;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #101a24; --card: #18232e; --ink: #dde6ee; --muted: #9fb0bf; --line: #2b3a48;
-            --gesture: #66b0a2; --mouse: #f0cd6c; --bad: #e07a66; }
+            --gesture: #66b0a2; --mouse: #f0cd6c; --web: #8db4e6; --bad: #e07a66; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, "Segoe UI", sans-serif; }
@@ -36,6 +36,13 @@
   .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
   .tag.gesture { background: color-mix(in srgb, var(--gesture) 20%, transparent); color: var(--gesture); }
   .tag.mouse { background: color-mix(in srgb, var(--mouse) 22%, transparent); color: var(--mouse); }
+  .tag.desktop { background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--ink); }
+  .tag.web { background: color-mix(in srgb, var(--web) 20%, transparent); color: var(--web); }
+  .filter { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border-radius: 0; background: var(--card); color: var(--ink); font-weight: 600; padding: 7px 14px; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--gesture); color: #fff; }
   .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
   .error { color: var(--bad); }
@@ -53,8 +60,14 @@
   </form>
   <p id="message" class="muted"></p>
   <div id="out" hidden>
+    <!-- Desktop and browser results are kept apart: different app, camera and screen, so they are not pooled. -->
+    <div class="filter"><span class="muted">Client</span>
+      <div class="seg" id="client" role="group" aria-label="Client">
+        <button type="button" data-client="desktop">Desktop</button><button type="button" data-client="web">Web</button><button type="button" data-client="all">All</button>
+      </div>
+    </div>
     <div class="stats">
-      <div class="card stat"><span class="muted">Participants</span><b id="nParticipants"></b></div>
+      <div class="card stat"><span class="muted" id="participantsLabel">Participants</span><b id="nParticipants"></b></div>
       <div class="card stat"><span class="muted">Sessions finished</span><b id="nFinished"></b></div>
       <div class="card stat"><span class="muted">Gesture mean</span><b id="meanGesture"></b></div>
       <div class="card stat"><span class="muted">Mouse mean</span><b id="meanMouse"></b></div>
@@ -76,8 +89,28 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const mean = xs => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
 const secs = x => x == null ? '–' : `${x.toFixed(1)} s`;
 let data = null;
+const CLIENTS = ['desktop', 'web'];
+// Records from before the browser app have no client field; they came from the desktop app.
+const clientOf = s => (CLIENTS.includes(s.client) ? s.client : 'desktop');
+const clientTag = c => `<span class="tag ${esc(c)}">${esc(c)}</span>`;
+let client = 'desktop';
 
 try { $('key').value = sessionStorage.getItem('adminKey') || ''; } catch {}
+try { const c = sessionStorage.getItem('adminClient'); if (c === 'all' || CLIENTS.includes(c)) client = c; } catch {}
+const shown = s => client === 'all' || clientOf(s) === client;
+
+function showClient() {
+  for (const b of $('client').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.client === client));
+}
+showClient();
+$('client').addEventListener('click', e => {
+  const c = e.target.closest('button')?.dataset.client;
+  if (!c) return;
+  client = c;
+  try { sessionStorage.setItem('adminClient', c); } catch {}
+  showClient();
+  if (data) render();
+});
 
 $('login').addEventListener('submit', async e => {
   e.preventDefault();
@@ -96,11 +129,13 @@ $('login').addEventListener('submit', async e => {
   }
 });
 
-// The newest record per participant and condition; earlier ones are restarts.
-function latestSessions() {
+// The newest record per participant, condition and client; earlier ones are restarts.
+// With all=true the client filter is ignored (the participants table shows both clients).
+function latestSessions(all = false) {
   const best = new Map();
   for (const s of data.sessions) {
-    const key = `${s.participant}|${s.condition}`;
+    if (!all && !shown(s)) continue;
+    const key = `${s.participant}|${s.condition}|${clientOf(s)}`;
     const cur = best.get(key);
     if (!cur || (s.finished && !cur.finished) || (s.finished === cur.finished && (s.received || '') > (cur.received || ''))) best.set(key, s);
   }
@@ -108,7 +143,7 @@ function latestSessions() {
 }
 
 function taskRows() {
-  return latestSessions().flatMap(s => s.tasks.map(t => ({ participant: s.participant, condition: s.condition, laptop: s.laptop || '',
+  return latestSessions().flatMap(s => s.tasks.map(t => ({ participant: s.participant, condition: s.condition, client: clientOf(s), laptop: s.laptop || '',
     task: t.task, molecule: t.molecule, outcome: t.outcome, seconds: t.seconds, false_triggers: t.false_triggers })));
 }
 
@@ -116,7 +151,10 @@ function render() {
   const rows = taskRows();
   const sessions = latestSessions();
   const done = c => rows.filter(r => r.condition === c && r.outcome === 'done').map(r => r.seconds);
-  $('nParticipants').textContent = data.participants.length;
+  // Participant IDs are shared by both clients, so under a filter count those with sessions there.
+  $('participantsLabel').textContent = client === 'all' ? 'Participants' : `Participants (${client})`;
+  $('nParticipants').textContent = client === 'all' ? data.participants.length
+    : new Set(data.sessions.filter(shown).map(s => s.participant)).size;
   $('nFinished').textContent = sessions.filter(s => s.finished).length;
   $('meanGesture').textContent = secs(mean(done('gesture')));
   $('meanMouse').textContent = secs(mean(done('mouse')));
@@ -137,28 +175,35 @@ function render() {
 
   drawChart(tasks.map(t => ({ task: t, gesture: stat(t, 'gesture').mean, mouse: stat(t, 'mouse').mean })));
 
+  // Progress per condition for every client this participant has sessions with.
+  const everySession = latestSessions(true);
   const status = (id, c) => {
-    const s = sessions.find(x => x.participant === id && x.condition === c);
-    if (!s) return '<span class="muted">not yet</span>';
-    const n = s.tasks.filter(t => t.outcome === 'done').length;
-    return s.finished ? `${n}/${s.tasks.length} done` : `in progress (${s.tasks.length} tasks)`;
+    const mine = everySession.filter(x => x.participant === id);
+    const clients = CLIENTS.filter(k => mine.some(x => clientOf(x) === k));
+    if (!clients.length) return '<span class="muted">not yet</span>';
+    return clients.map(k => {
+      const s = mine.find(x => x.condition === c && clientOf(x) === k);
+      if (!s) return `<span class="muted">not yet</span> ${clientTag(k)}`;
+      const n = s.tasks.filter(t => t.outcome === 'done').length;
+      return `${s.finished ? `${n}/${s.tasks.length} done` : `in progress (${s.tasks.length} tasks)`} ${clientTag(k)}`;
+    }).join('<br>');
   };
-  const ids = [...new Set([...data.participants.map(p => p.id), ...sessions.map(s => s.participant)])].sort();
+  const ids = [...new Set([...data.participants.map(p => p.id), ...everySession.map(s => s.participant)])].sort();
   $('participants').innerHTML = `<tr><th>ID</th><th>Order</th><th>Gesture</th><th>Mouse</th><th>Laptop</th><th>Created</th></tr>` +
     ids.map(id => {
       const p = data.participants.find(x => x.id === id);
-      const order = p ? p.order.map(c => `<span class="tag ${c}">${c}</span>`).join(' → ') : '<span class="muted">offline ID</span>';
+      const order = p ? p.order.map(c => `<span class="tag ${esc(c)}">${esc(c)}</span>`).join(' → ') : '<span class="muted">offline ID</span>';
       return `<tr><td>${esc(id)}</td><td>${order}</td><td>${status(id, 'gesture')}</td><td>${status(id, 'mouse')}</td>
         <td>${esc(p?.laptop || '')}</td><td>${p ? new Date(p.created).toLocaleString() : ''}</td></tr>`;
     }).join('');
 
-  $('sessions').innerHTML = `<tr><th>Participant</th><th>Condition</th><th>Started</th><th>Laptop</th><th>Camera</th>
-    <th>Screen</th><th>OS</th><th>App</th><th class="num">Tasks</th></tr>` +
-    [...data.sessions].sort((a, b) => (b.received || '').localeCompare(a.received || '')).map(s => `<tr>
-      <td>${esc(s.participant)}</td><td><span class="tag ${s.condition}">${s.condition}</span></td>
+  $('sessions').innerHTML = `<tr><th>Participant</th><th>Condition</th><th>Client</th><th>Started</th><th>Laptop</th><th>Camera</th>
+    <th>Screen</th><th>OS / browser</th><th>App</th><th class="num">Tasks</th></tr>` +
+    data.sessions.filter(shown).sort((a, b) => (b.received || '').localeCompare(a.received || '')).map(s => `<tr>
+      <td>${esc(s.participant)}</td><td><span class="tag ${esc(s.condition)}">${esc(s.condition)}</span></td><td>${clientTag(clientOf(s))}</td>
       <td>${s.started ? new Date(s.started).toLocaleString() : ''}</td><td>${esc(s.laptop)}</td>
       <td>${s.camera ? `${s.camera.width}×${s.camera.height} @ ${Math.round(s.camera.fps || 0)}` : '–'}</td>
-      <td>${s.screen ? `${s.screen.width}×${s.screen.height}` : ''}</td><td>${esc(s.os)}</td><td>${esc(s.app_version)}</td>
+      <td>${s.screen ? `${s.screen.width}×${s.screen.height}` : ''}</td><td>${esc([s.os, s.browser].filter(Boolean).join(' / '))}</td><td>${esc(s.app_version)}</td>
       <td class="num">${s.tasks.length}${s.finished ? '' : ' …'}</td></tr>`).join('');
 
   $('out').hidden = false;
@@ -182,10 +227,10 @@ function drawChart(points) {
 
 $('csv').addEventListener('click', () => {
   const rows = taskRows();
-  const cols = ['participant', 'condition', 'laptop', 'task', 'molecule', 'outcome', 'seconds', 'false_triggers'];
+  const cols = ['participant', 'condition', 'client', 'laptop', 'task', 'molecule', 'outcome', 'seconds', 'false_triggers'];
   const csv = [cols.join(','), ...rows.map(r => cols.map(c => JSON.stringify(r[c] ?? '')).join(','))].join('\n');
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })),
-                                                        download: 'handson-study-tasks.csv' });
+                                                        download: `handson-study-tasks-${client}.csv` });
   a.click();
   URL.revokeObjectURL(a.href);
 });
