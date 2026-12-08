@@ -32,6 +32,17 @@ export function requireKey(req, res, envName) {
   return true;
 }
 
+// Uploads come from the desktop app with UPLOAD_KEY, or from the browser study page without a key.
+// Keyless uploads are only accepted until WEB_OPEN_UNTIL (an ISO time), so the public page closes by
+// itself after the study days. Returns "key", "open", or null after sending the error.
+export function uploadAccess(req, res, now = Date.now()) {
+  if (req.headers.authorization) return requireKey(req, res, 'UPLOAD_KEY') ? 'key' : null;
+  const until = Date.parse(process.env.WEB_OPEN_UNTIL || '');
+  if (Number.isFinite(until) && now < until) return 'open';
+  res.status(403).json({ error: 'The browser study is closed.' });
+  return null;
+}
+
 export function body(req) {
   const raw = req.body;
   if (typeof raw === 'string') return JSON.parse(raw || '{}');

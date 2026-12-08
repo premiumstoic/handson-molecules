@@ -17,7 +17,7 @@ export function conditionOrder(number) {
   return number % 2 === 1 ? ['gesture', 'mouse'] : ['mouse', 'gesture'];
 }
 
-export async function assignParticipant(store, laptop = '') {
+export async function assignParticipant(store, laptop = '', client = 'desktop') {
   const taken = (await store.list('participants/'))
     .map(p => Number(p.match(/participants\/P(\d+)\.json$/)?.[1]))
     .filter(Number.isFinite);
@@ -26,7 +26,7 @@ export async function assignParticipant(store, laptop = '') {
   for (let attempt = 0; attempt < 10; attempt++, number++) {
     const id = `P${String(number).padStart(2, '0')}`;
     const record = { id, number, order: conditionOrder(number), created: new Date().toISOString(),
-                     laptop: String(laptop).slice(0, 40) };
+                     laptop: String(laptop).slice(0, 40), client: CLIENTS.includes(client) ? client : 'desktop' };
     try {
       await store.create(`participants/${id}.json`, record);
       return record;

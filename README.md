@@ -147,10 +147,11 @@ history and turned into a study client that matches this Python app: the same si
 gestures, intro, five tasks, goal checks and backend. It runs MediaPipe and Three.js in the
 browser and is served with the backend at https://handson-study.vercel.app/study/.
 
-- Open `https://handson-study.vercel.app/study/#key=<UPLOAD_KEY>` once on a laptop: the key is
-  stored for that browser tab and removed from the address bar. Then **New participant** or
-  **Continue participant**, as with `--participant new` / `--participant P07`. Without a key only
-  **Explore freely** works.
+- Open https://handson-study.vercel.app/study/ — no key or setup: the page gets the next
+  participant ID and starts that person's first condition. The results page offers
+  **Continue with the other condition** and **Next person**; reloading continues the current
+  person. Keyless uploads are accepted only until `WEB_OPEN_UNTIL` (an ISO time set in Vercel),
+  after which the page says the browser study is closed. The desktop app keeps using its key.
 - Web sessions are tagged `client: web` and the admin page shows them only under its **Web**
   filter; the gesture-vs-mouse numbers use the desktop (Python) sessions, since cameras and
   rendering differ between browsers.
@@ -158,7 +159,7 @@ browser and is served with the backend at https://handson-study.vercel.app/study
   cards or gesture constants, run `python scripts/export_web_data.py`; a test fails until the
   exported files in `backend/study/data/` are up to date. `goal_cases.json` makes sure the
   browser's goal checks give the same answers as `handson/goals.py`.
-- Local: `cd backend && node dev-server.js`, then http://localhost:8787/study/#key=dev-upload.
+- Local: `cd backend && node dev-server.js`, then http://localhost:8787/study/ (always open locally).
 
 ## Tests
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { memoryStore } from '../lib/store.js';
 import { allResults, assignParticipant, cleanSession, conditionOrder, getParticipant, saveSession } from '../lib/study.js';
 import { makeHandler as participants } from '../api/participants.js';
+import { makeHandler as sessions } from '../api/sessions.js';
 
 test('odd IDs start with gestures, even IDs with the mouse', () => {
   assert.deepEqual(conditionOrder(1), ['gesture', 'mouse']);
@@ -70,4 +71,35 @@ test('the API needs the upload key', async () => {
   const ok = await call('Bearer secret');
   assert.equal(ok.code, 200);
   assert.equal(ok.body.id, 'P01');
+});
+
+test('the browser page can upload without a key only while the study window is open', async () => {
+  process.env.UPLOAD_KEY = 'secret';
+  const store = memoryStore();
+  const call = async (handler, { auth, body = '{}', method = 'POST', now } = {}) => {
+    const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; },
+                  json(v) { this.body = v; } };
+    await handler({ method, headers: auth ? { authorization: auth } : {}, body, query: {} }, res);
+    return res;
+  };
+  const people = participants(async () => store);
+  const save = sessions(async () => store);
+
+  process.env.WEB_OPEN_UNTIL = '';
+  assert.equal((await call(people)).code, 403);                    // not set: closed
+  process.env.WEB_OPEN_UNTIL = new Date(Date.now() - 1000).toISOString();
+  assert.equal((await call(people)).code, 403);                    // the time has passed
+  process.env.WEB_OPEN_UNTIL = new Date(Date.now() + 3600_000).toISOString();
+  const web = await call(people);
+  assert.equal(web.code, 200);
+  assert.equal(web.body.client, 'web');
+  assert.equal((await call(people, { auth: 'Bearer wrong' })).code, 401);   // a wrong key is still refused
+  assert.equal((await call(people, { auth: 'Bearer secret' })).body.client, 'desktop');
+
+  // A keyless record is always stored as web, even if it says desktop.
+  const record = { participant: web.body.id, condition: 'gesture', session_id: 'abcd1234', client: 'desktop' };
+  assert.equal((await call(save, { body: JSON.stringify(record) })).code, 200);
+  const { sessions: stored } = await allResults(store);
+  assert.equal(stored[0].client, 'web');
+  process.env.WEB_OPEN_UNTIL = '';
 });

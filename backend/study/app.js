@@ -21,9 +21,11 @@ const DRAG_DEG_PER_PX = 0.5;            // about VTK's trackball rotation speed
 const WHEEL_ZOOM = 0.002;               // factor = exp(-deltaY * this)
 const KEY_ROTATE_DEG = 10;              // keyboard shortcuts as in the Python app
 const KEY_ZOOM = 1.15;
-const KEY_STORE = "handson.uploadKey";  // sessionStorage: the key lives only as long as the tab
-const LAPTOP_STORE = "handson.laptop";
+const KEY_STORE = "handson.uploadKey";  // sessionStorage: optional key from the link, only for this tab
 const PEOPLE_STORE = "handson.participants"; // {id: {order, done}}, like logs/participants.json
+const CURRENT_STORE = "handson.currentParticipant"; // the person at this browser now
+const LOCAL_COUNT_STORE = "handson.localCount";     // numbers the offline IDs web-L1, web-L2, ...
+const LAPTOP = "web";                   // laptop label of every browser record
 const CONDITIONS = ["gesture", "mouse"];
 
 const $ = (id) => document.getElementById(id);
@@ -31,8 +33,8 @@ const el = {
   viewer: $("viewer"), intro: $("intro"), results: $("results"), start: $("start"),
   introTitle: $("introTitle"), introImage: $("introImage"), introText: $("introText"), introTry: $("introTry"),
   introNote: $("introNote"), introBack: $("introBack"), introNext: $("introNext"), introSteps: $("introSteps"),
-  laptop: $("laptop"), keyNote: $("keyNote"), newBtn: $("newBtn"), continueId: $("continueId"),
-  continueBtn: $("continueBtn"), exploreBtn: $("exploreBtn"), startError: $("startError"), outboxNote: $("outboxNote"),
+  startMsg: $("startMsg"), startButtons: $("startButtons"), retryBtn: $("retryBtn"), exploreBtn: $("exploreBtn"),
+  startError: $("startError"), outboxNote: $("outboxNote"), exploreLink: $("exploreLink"),
   video: $("video"), overlay: $("overlay"), previewMsg: $("previewMsg"), studyLine: $("studyLine"), taskBox: $("taskBox"),
   card: $("card"), cardTitle: $("cardTitle"), cardIcon: $("cardIcon"), cardLabel: $("cardLabel"), cardHint: $("cardHint"),
   cardProgress: $("cardProgress"), cardProgressFill: $("cardProgressFill"), minis: document.querySelectorAll(".mini"),
@@ -44,7 +46,7 @@ const ctx = el.overlay.getContext("2d");
 
 let molecules, study, viewer;
 const state = {
-  mode: "start",          // "start", "study" or "free"
+  mode: "start",          // "start" (getting an ID / closed), "study" or "free"
   participant: "", condition: "", session: null, goal: null,
   sessionId: "", startedAt: null, finishedAt: null, lastUploaded: "",
   introIndex: 0, tried: new Set(),
@@ -60,7 +62,8 @@ let filter, controller;
 // ---------------------------------------------------------------- upload key, local records
 
 function readKey() {
-  // The key comes in the link (#key=...) once; keep it for this tab only and take it out of the
+  // No key is needed: the backend accepts browser results while the study is open. A key in the
+  // link (#key=...) is still used if given; keep it for this tab only and take it out of the
   // address bar, so it is not left in history, bookmarks or screenshots.
   const match = location.hash.match(/(?:^#|&)key=([^&]*)/);
   if (match) {
@@ -81,9 +84,10 @@ function people() {
 function savePeople(all) {
   try { localStorage.setItem(PEOPLE_STORE, JSON.stringify(all)); } catch { /* storage full or blocked */ }
 }
+/** A newly assigned ID starts with nothing done (an old local entry with the same ID is replaced). */
 function remember(id, order) {
   const all = people();
-  all[id] = { order, done: all[id]?.done ?? [] };
+  all[id] = { order, done: [] };
   savePeople(all);
 }
 function markDone(id, condition) {
@@ -99,9 +103,25 @@ function remaining(id) {
 }
 const conditionOrder = (n) => (n % 2 === 1 ? ["gesture", "mouse"] : ["mouse", "gesture"]);
 
-function laptopLabel() {
-  // Same clean-up as the Python app's ServerConfig: lowercase letters, digits and dashes.
-  return el.laptop.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24) || "web";
+function currentId() {
+  try { return localStorage.getItem(CURRENT_STORE) || ""; } catch { return ""; }
+}
+function setCurrent(id) {
+  try {
+    if (id) localStorage.setItem(CURRENT_STORE, id);
+    else localStorage.removeItem(CURRENT_STORE);
+  } catch { /* storage blocked */ }
+}
+
+/** Offline ID when the server can't be reached: web-L1, web-L2, ... with the odd/even order. */
+function localParticipant() {
+  let n = 1;
+  try {
+    n = (Number(localStorage.getItem(LOCAL_COUNT_STORE)) || 0) + 1;
+    while (people()[`${LAPTOP}-L${n}`]) n += 1; // never reuse one already on this browser
+    localStorage.setItem(LOCAL_COUNT_STORE, String(n));
+  } catch { /* storage blocked: web-L1 */ }
+  return { id: `${LAPTOP}-L${n}`, order: conditionOrder(n) };
 }
 
 const outbox = new Outbox({
@@ -113,9 +133,10 @@ const outbox = new Outbox({
 
 function showUploadState() {
   const waiting = outbox.pending().length;
-  const text = waiting
-    ? `${waiting} result${waiting > 1 ? "s" : ""} waiting to upload${outbox.lastError ? ` (${outbox.lastError})` : ""}; retrying every 30 s.`
-    : "";
+  const results = `${waiting} result${waiting > 1 ? "s" : ""}`;
+  const text = !waiting ? ""
+    : outbox.closed ? `${results} kept on this browser: the study server is not taking results now.`
+      : `${results} waiting to upload${outbox.lastError ? ` (${outbox.lastError})` : ""}; retrying every 30 s.`;
   el.outboxNote.textContent = text;
   el.uploadState.textContent = state.mode === "study" ? (waiting ? `· ${waiting} upload${waiting > 1 ? "s" : ""} waiting` : "· results sent") : "";
   const status = el.results.querySelector(".upload");
@@ -127,9 +148,11 @@ function showUploadState() {
 async function api(method, path, body) {
   let res;
   try {
+    const headers = { "Content-Type": "application/json" };
+    if (uploadKey) headers.Authorization = `Bearer ${uploadKey}`;
     res = await fetch(path, {
       method,
-      headers: { Authorization: `Bearer ${uploadKey}`, "Content-Type": "application/json" },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -138,7 +161,11 @@ async function api(method, path, body) {
     throw err;
   }
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401) throw Object.assign(new Error("The upload key is wrong. Open the study link with the right #key=… again."), { status: 401 });
+  if (res.status === 401) {
+    const message = uploadKey ? "The upload key in the link is wrong. Open the study link without it, or with the right #key=…."
+      : "The study server asked for an upload key.";
+    throw Object.assign(new Error(message), { status: 401 });
+  }
   if (!res.ok) throw Object.assign(new Error(data.error || `The study server answered ${res.status}.`), { status: res.status });
   return data;
 }
@@ -148,77 +175,76 @@ async function api(method, path, body) {
 function showPage(name) {
   for (const page of ["viewer", "intro", "results", "start"]) el[page].hidden = page !== name;
   document.body.classList.toggle("on-start", name === "start");
+  // Explore freely from the side panel, between tasks only (never in the middle of one).
+  el.exploreLink.hidden = !(state.mode === "study" && (name === "intro" || name === "results"));
 }
 const currentPage = () => ["viewer", "intro", "results", "start"].find((p) => !el[p].hidden);
 
 function setupStart() {
-  el.laptop.value = localStorage.getItem(LAPTOP_STORE) || "web";
-  el.laptop.addEventListener("change", () => {
-    el.laptop.value = laptopLabel();
-    localStorage.setItem(LAPTOP_STORE, el.laptop.value);
-  });
-  const keyed = Boolean(uploadKey);
-  el.newBtn.disabled = el.continueBtn.disabled = el.continueId.disabled = !keyed;
-  el.keyNote.className = keyed ? "note" : "note warn";
-  el.keyNote.textContent = keyed
-    ? "Upload key loaded for this tab."
-    : "No upload key: open the study link with #key=… to run the study. You can still explore freely.";
-  el.newBtn.addEventListener("click", () => busy(el.newBtn, newParticipant));
-  el.continueBtn.addEventListener("click", () => busy(el.continueBtn, continueParticipant));
-  el.continueId.addEventListener("keydown", (e) => { if (e.key === "Enter") el.continueBtn.click(); });
+  el.retryBtn.addEventListener("click", () => autoStart());
   el.exploreBtn.addEventListener("click", startFree);
-  el.homeBtn.addEventListener("click", backToStart);
+  el.exploreLink.addEventListener("click", startFree);
+  el.homeBtn.addEventListener("click", () => autoStart());
+}
+
+/** The start page: a short message while an ID is fetched, or why the study can't run. */
+function showStart(message, { error = "", retry = false, explore = false } = {}) {
+  stopCamera();
+  Object.assign(state, { mode: "start", session: null, goal: null, tracking: "off" });
+  el.homeBtn.hidden = true;
+  el.startMsg.textContent = message;
+  el.startError.textContent = error;
+  el.retryBtn.hidden = !retry;
+  el.exploreBtn.hidden = !explore;
+  el.startButtons.hidden = !retry && !explore;
+  showUploadState();
   showPage("start");
 }
 
-async function busy(button, action) {
-  el.startError.textContent = "";
-  for (const b of [el.newBtn, el.continueBtn, el.exploreBtn]) b.disabled = true;
-  try {
-    await action();
-  } catch (err) {
-    el.startError.textContent = err.message || String(err);
-  } finally {
-    el.newBtn.disabled = el.continueBtn.disabled = !uploadKey;
-    el.exploreBtn.disabled = false;
+let starting = null;
+/** Page load (and back from exploring): continue the person at this browser, else the next person. */
+function autoStart() {
+  const id = currentId();
+  const left = id ? remaining(id) : [];
+  if (left.length) {
+    startStudy(id, left[0]);
+    return Promise.resolve();
   }
+  return nextPerson();
 }
 
-async function newParticipant() {
-  localStorage.setItem(LAPTOP_STORE, laptopLabel());
-  const record = await api("POST", "/api/participants", { laptop: laptopLabel() });
-  remember(record.id, record.order);
-  startStudy(record.id, record.order[0]);
-}
-
-async function continueParticipant() {
-  const raw = el.continueId.value.trim();
-  const id = /^p\d+$/i.test(raw) ? raw.toUpperCase() : raw;
-  if (!/^P\d{2,4}$/.test(id) && !/^[a-z0-9-]{1,24}-L\d{1,4}$/.test(id)) {
-    throw new Error("Type a participant ID like P07.");
-  }
-  let order = people()[id]?.order;
-  if (!order && /^P\d+$/.test(id)) {
+/** A new participant ID from the backend (or an offline one) and its first condition. */
+function nextPerson() {
+  if (starting) return starting;
+  setCurrent("");
+  showStart("Getting your participant ID…");
+  starting = (async () => {
+    let record;
     try {
-      order = (await api("GET", `/api/participants?id=${encodeURIComponent(id)}`)).order;
+      record = await api("POST", "/api/participants", { laptop: LAPTOP, client: "web" });
     } catch (err) {
-      if (err.status === 404) throw new Error(`There is no participant ${id} on the study server.`);
-      if (!err.offline) throw err;
-      order = null; // offline: fall back to the rule the server uses
+      if (err.status === 403) {
+        showStart(err.message || "The browser study is closed.", { explore: true });
+        return;
+      }
+      if (!err.offline && !(err.status >= 500)) {
+        showStart("Could not get a participant ID.", { error: err.message, retry: true, explore: true });
+        return;
+      }
+      // Server unreachable or failing: run with a local ID; results wait in the outbox.
+      record = localParticipant();
     }
-  }
-  if (!order) {
-    const n = Number(id.match(/(\d+)$/)?.[1]);
-    order = Number.isFinite(n) ? conditionOrder(n) : [...CONDITIONS];
-  }
-  remember(id, order);
-  const left = remaining(id);
-  startStudy(id, left[0] ?? order[0]);
+    remember(record.id, record.order);
+    startStudy(record.id, record.order[0]);
+  })().finally(() => { starting = null; });
+  return starting;
 }
 
 // ---------------------------------------------------------------- study
 
 function startStudy(participant, condition) {
+  setCurrent(participant);
+  el.startError.textContent = "";
   Object.assign(state, {
     mode: "study", participant, condition,
     session: new StudySession(study.tasks, { goalHoldS: study.goal_hold_s, timeLimitS: study.time_limit_s }),
@@ -230,6 +256,7 @@ function startStudy(participant, condition) {
   el.homeBtn.hidden = true;
   showMolecule(study.tasks[0].molecule);
   if (condition === "mouse") {
+    stopCamera(); // e.g. straight from the gesture condition's results
     state.tracking = "mouse";
     el.previewMsg.hidden = false;
     el.previewMsg.textContent = "Mouse condition: camera off";
@@ -288,7 +315,7 @@ function buildRecord() {
   return {
     session_id: state.sessionId,
     started: isoWithOffset(state.startedAt),
-    laptop: laptopLabel(),
+    laptop: LAPTOP,
     app_version: APP_VERSION,
     client: "web",
     browser: describeBrowser(navigator.userAgentData, navigator.userAgent),
@@ -322,16 +349,23 @@ function showResults() {
   const mean = done.length ? `${(done.reduce((s, r) => s + r.seconds, 0) / done.length).toFixed(1)} s` : "-";
   const left = remaining(participant);
   const next = left.length
-    ? `<p class="next">Next for ${esc(participant)}: the ${esc(left[0])} condition. Go back to the start page and use Continue participant.</p>`
+    ? `<p class="next">Still to do for ${esc(participant)}: the ${esc(left[0])} condition.</p>`
     : `<p class="done">Both conditions are done for this participant.</p>`;
+  const continueBtn = left.length
+    ? `<button type="button" id="resultsContinue" class="primary">Continue with the ${esc(left[0])} condition</button> `
+    : "";
   el.results.innerHTML = `<h1>All tasks done. Thank you!</h1>
     <p>${esc(participant)} · ${esc(condition)}</p>
     <table><tr><th>Task</th><th>Molecule</th><th>Result</th><th>Time</th><th>False triggers</th></tr>${rows}</table>
     <p>Completed ${done.length} of ${study.tasks.length} tasks · mean time for completed tasks: ${mean}</p>
     ${next}
     <p class="muted small upload"></p>
-    <p><button type="button" id="resultsHome" class="ghost">Back to start</button></p>`;
-  el.results.querySelector("#resultsHome").addEventListener("click", backToStart);
+    <p class="results-buttons">${continueBtn}<button type="button" id="resultsNext"${left.length ? ' class="ghost"' : ' class="primary"'}>Next person</button></p>`;
+  el.results.querySelector("#resultsContinue")?.addEventListener("click", () => startStudy(participant, left[0]));
+  el.results.querySelector("#resultsNext").addEventListener("click", (e) => {
+    e.currentTarget.disabled = true;
+    nextPerson();
+  });
   showUploadState();
   showPage("results");
 }
@@ -384,6 +418,7 @@ function introGestureSeen(gesture) {
 
 // ---------------------------------------------------------------- free explore
 
+/** Camera, gestures, mouse and a molecule menu; nothing is recorded or uploaded. */
 function startFree() {
   el.startError.textContent = "";
   state.mode = "free";
@@ -396,18 +431,6 @@ function startFree() {
   showPage("viewer");
   showMolecule(viewer.current || viewer.names()[0]);
   startCamera();
-}
-
-function backToStart() {
-  stopCamera();
-  state.mode = "start";
-  state.session = null;
-  state.goal = null;
-  state.tracking = "off";
-  el.homeBtn.hidden = true;
-  el.continueId.value = "";
-  showUploadState();
-  showPage("start");
 }
 
 // ---------------------------------------------------------------- 3D view and input
@@ -512,6 +535,9 @@ async function loadModel(vision) {
   }
 }
 
+/** The camera runs when exploring and in the gesture condition, never on the start page or with the mouse. */
+const cameraWanted = () => state.mode === "free" || (state.mode === "study" && state.condition === "gesture");
+
 function startCamera() {
   if (camera.stream || camera.starting) return camera.starting;
   state.tracking = "waiting";
@@ -525,13 +551,13 @@ function startCamera() {
       // Loaded only when needed, so the mouse condition works even if the CDN is unreachable.
       const vision = await import(BUNDLE_URL);
       camera.landmarker ??= await loadModel(vision);
-      if (state.mode === "start") return; // left while loading
+      if (!cameraWanted()) return; // left while loading
       el.previewMsg.textContent = "Requesting camera…";
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 960 }, height: { ideal: 720 }, facingMode: "user" },
         audio: false,
       });
-      if (state.mode === "start") { stream.getTracks().forEach((t) => t.stop()); return; }
+      if (!cameraWanted()) { stream.getTracks().forEach((t) => t.stop()); return; }
       camera.stream = stream;
       el.video.srcObject = stream;
       await el.video.play();
@@ -559,7 +585,7 @@ function startCamera() {
 
 function cameraFailed(message) {
   stopCamera();
-  if (state.mode === "start") return;
+  if (!cameraWanted()) return;
   state.tracking = "off";
   el.previewMsg.hidden = false;
   el.previewMsg.textContent = message;
@@ -716,6 +742,7 @@ async function boot() {
   outbox.start(); // anything left from an earlier visit goes now, then every 30 s
   showUploadState();
   requestAnimationFrame(frame);
+  await autoStart();
 }
 
 boot().catch((err) => {

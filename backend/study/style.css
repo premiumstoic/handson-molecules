@@ -168,7 +168,7 @@ body {
 .intro-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; }
 #introSteps { color: var(--muted); font-size: 14px; }
 
-/* ---- buttons and inputs ---- */
+/* ---- buttons ---- */
 button {
   font: inherit;
   font-size: 16px;
@@ -187,17 +187,6 @@ button.ghost:disabled { border-color: var(--box); color: #5d6f80; }
 .small-btn { font-size: 13px; padding: 6px 12px; }
 #introNext[hidden] { display: inline-block !important; visibility: hidden; } /* keep the step counter centred */
 
-input[type="text"] {
-  font: inherit;
-  font-size: 16px;
-  color: var(--text);
-  background: var(--bg);
-  border: 2px solid var(--box);
-  border-radius: 8px;
-  padding: 9px 12px;
-  min-width: 0;
-}
-input[type="text"]:focus { outline: none; border-color: var(--teal); }
 
 /* ---- start page ---- */
 #start { display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -213,13 +202,9 @@ input[type="text"]:focus { outline: none; border-color: var(--teal); }
   margin: auto;
 }
 .start-box h1 { margin: 0; font-size: 26px; }
-.field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
+.start-box .lead { margin: 0; font-size: 18px; }
 .row { display: flex; gap: 8px; }
-.row input { flex: 1; }
-.row button { flex: none; }
-.row:has(> button:only-child) button { flex: 1; }
-.note { margin: 0; font-size: 14px; color: var(--teal); }
-.note.warn { color: var(--yellow); }
+.row button { flex: 1; }
 .error { margin: 0; color: #ff9b8a; font-weight: 600; min-height: 1.2em; }
 .muted { color: var(--muted); margin: 0; }
 .small { font-size: 12px; }
@@ -232,6 +217,7 @@ input[type="text"]:focus { outline: none; border-color: var(--teal); }
 #results td.num { text-align: right; }
 #results .next { color: var(--yellow); }
 #results .done { color: var(--teal); }
+#results .results-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
 
 /* Narrow windows: side panel below the 3D view, which keeps a usable height. */
 @media (max-width: 820px) {
@@ -244,6 +230,6 @@ input[type="text"]:focus { outline: none; border-color: var(--teal); }
   #introText { font-size: 16px; }
 }
 
-/* The start page is for the experimenter only: no side panel. */
+/* The start page (getting an ID, or the study is closed): no side panel. */
 body.on-start #side { display: none; }
 body.on-start #main { flex: 1 1 0; height: auto; min-height: calc(100vh - 16px); }
